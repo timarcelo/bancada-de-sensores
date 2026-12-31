@@ -126,10 +126,10 @@ Object.assign(T, {
       const v = Math.abs(L?.i?.[0] || 0) * 50, on = v > 5, k = Math.round((c.ang || 0) / 12) % 14, paraf = (x, y) => `<circle cx="${x}" cy="${y}" r="7" fill="#f4f1e6" stroke="#cfc9b6" stroke-width="1.200"/><circle cx="${x}" cy="${y}" r="3.800" fill="#c3c8ce" stroke="#8b929c" stroke-width=".8"/><path d="M${x - 2.200} ${y}h4.400M${x} ${y - 2.200}v4.400" stroke="#5b626e" stroke-width="1.200"/>`, pe = x => `<path d="M${x - 7} 48h14l3 14h6a4 4 0 014 4v4h-28v-4c0 -8 1 -10 1 -18z" fill="#1d1f23"/><circle cx="${x + 11}" cy="66" r="2" fill="#6b717b"/>`;
       return `<path d="M-14 22C-26 34 -10 58 0 80" fill="none" stroke="#d8322a" stroke-width="3"/><path d="M-14 40C-14 56 14 52 20 80" fill="none" stroke="#17181a" stroke-width="3"/>${on ? `<path d="M126 18C146 14 150 34 150 74" fill="none" stroke="#4b9dff" stroke-width="7" stroke-dasharray="9 5" stroke-dashoffset="${-k}" stroke-linecap="round"/><path d="M144 44H128" fill="none" stroke="#4b9dff" stroke-width="7" stroke-dasharray="6 4" stroke-dashoffset="${-k}"/>` : ''}${pe(8)}${pe(62)}<rect x="-20" y="16" width="9" height="28" rx="3" fill="#d8cfae"/><rect x="-18" y="20" width="5" height="5" fill="#b5893a"/><rect x="-18" y="36" width="5" height="5" fill="#b5893a"/><path d="M-11 10h16v40h-16a4 4 0 01-4 -4V14a4 4 0 014 -4z" fill="#26292f"/><rect x="4" y="4" width="54" height="52" rx="4" fill="#aab1ba"/><rect x="4" y="8" width="54" height="10" fill="#e3e6ea"/><rect x="4" y="18" width="54" height="5" fill="#c9ced5"/><rect x="4" y="44" width="54" height="12" rx="4" fill="#7d858f"/><rect x="0" y="2" width="15" height="56" rx="3" fill="#1d1f23"/><path d="M3 9h9" stroke="#4a4f58" stroke-width="3" stroke-linecap="round"/><rect x="54" y="0" width="13" height="60" rx="3" fill="#1d1f23"/><path d="M57 8h7" stroke="#4a4f58" stroke-width="3" stroke-linecap="round"/><rect x="104" y="12" width="24" height="13" rx="3" fill="#efebdd"/><rect x="104" y="37" width="24" height="13" rx="3" fill="#efebdd"/><path d="M106 23h20M106 48h20" stroke="#cfc9b6" stroke-width="2.400"/><path d="M106 14.500h20M106 39.500h20" stroke="#fff" stroke-width="2"/><rect x="67" y="2" width="42" height="56" rx="6" fill="#f1eee2"/><path d="M67 50h42v2a6 6 0 01-6 6H73a6 6 0 01-6 -6z" fill="#cfc9b6"/><path d="M80 2v56M95 2v56" stroke="#dcd7c6" stroke-width="2"/><rect x="83" y="17" width="9" height="26" rx="4" fill="#e3dfcf"/>${paraf(74, 8)}${paraf(102, 8)}${paraf(74, 52)}${paraf(102, 52)}${tk(35, 38, L ? fmt(v) + ' V' : '12 V', 11, 'middle', '#17181a')}`;
     },
-    st: (s, c, n) => s.R(n[0], n[1], 50), cur: (c, v, n) => [(v[n[0]] - v[n[1]]) / 50], chk: (c, i) => Math.abs(i[0]) * 50 > 15 ? 'A bomba é de 12 V e está recebendo tensão demais.' : null
+    st: (s, c, n) => s.R(n[0], n[1], 50), cur: (c, v, n) => [(v[n[0]] - v[n[1]]) / 50]
   },
   fonte: {
-    n: 'Fonte com adaptador P4', w: 110, h: 90, p: { v: '12' }, f: [['v', 'Tensão', 'sel', ['7', '12'], ['7 V, 1 A', '12 V, 1 A']]], box: [0, 0, 110, 80], pins: () => [{ n: '+', x: 80, y: 90 }, { n: '−', x: 100, y: 90 }],
+    n: 'Fonte com adaptador P4', w: 110, h: 90, p: { v: '12' }, f: [['v', 'Tensão', 'sel', ['7', '12', '24'], ['7 V, 1 A', '12 V, 1 A', '24 V, 1 A (cuidado: queima várias peças)']]], box: [0, 0, 110, 80], pins: () => [{ n: '+', x: 80, y: 90 }, { n: '−', x: 100, y: 90 }],
     draw: c => `<path d="M8 -12v14M28 -12v14" stroke="#8b8e94" stroke-width="5" stroke-linecap="round"/><path d="M36 60C36 84 52 74 60 62S70 40 74 40" fill="none" stroke="#17181b" stroke-width="4"/><rect x="0" y="0" width="54" height="62" rx="5" fill="#1d1f23"/><rect x="0" y="52" width="54" height="10" rx="5" fill="#0c0d10"/><rect x="7" y="12" width="40" height="28" rx="2" fill="#33373e"/>${tk(27, 25, c.p.v + ' V', 12)}${tk(27, 36, '1 A', 8)}<path d="M80 74V90" stroke="#d8322a" stroke-width="3"/><path d="M100 74V90" stroke="#17181a" stroke-width="3"/><path d="M74 28h32v26H74z" fill="#17181b"/><path d="M74 34h32M74 41h32M74 48h32" stroke="#3a3f48" stroke-width="2"/><rect x="69" y="54" width="42" height="24" rx="2" fill="#2f8f3f"/><circle cx="80" cy="64" r="6" fill="#d3d8de"/><circle cx="100" cy="64" r="6" fill="#d3d8de"/><path d="M76 64h8M96 64h8" stroke="#5b6270" stroke-width="2"/>${tk(80, 77, '+', 9)}${tk(100, 77, '−', 9)}`,
     st: (s, c, n) => s.V(n[0], n[1], +c.p.v, .8), cur: (c, v, n) => [(+c.p.v - v[n[0]] + v[n[1]]) / .8], chk: (c, i) => i[0] > 1.2 ? 'A fonte aguenta no máximo 1 A. Procure um curto-circuito ou excesso de carga.' : null
   },
@@ -162,7 +162,6 @@ Object.assign(T.rele, {
   st(s, c, n) { s.R(n[0], n[2], c.rl ? 70 : 5000); s.R(n[1], n[2], 1e4); s.R(n[3], c.rl ? n[4] : n[5], .05); }
 });
 Object.assign(T.buz, { n: 'Buzzer', p: { tp: 'passivo' }, f: [['tp', 'Tipo', 'sel', ['passivo', 'ativo'], ['Passivo (precisa de tone)', 'Ativo (apita só com tensão)']]] });
-T.roda.chk = (c, i) => Math.abs(i[0]) * 40 > 8 ? 'O motor é de 3 a 6 V e está recebendo tensão demais.' : null;
 
 // ---- bibliotecas DHT, RTClib e LiquidCrystal ----
 Object.assign(Sim.prototype, {
@@ -342,3 +341,38 @@ Object.assign(Sim.prototype, {
     };
   }
 });
+
+// ---- peças que esquentam e queimam: cada função devolve [quanto do limite está usando, motivo]. Acima de 1, a peça esquenta até queimar ----
+{ const vt = v => fmt(Math.abs(v), 1).replace(/,0$/, '') + ' V', fonteDe = (p, m, max, nome) => (c, V) => { const v = V(p, m); return v < -1.5 ? [1.6, `${nome}: o + e o − estavam invertidos.`] : [v / max, `${nome}: recebeu ${vt(v)} e aguenta até ${vt(max)}.`]; };
+  const QUEIMA = {
+    bomba: (c, V) => { const v = V('+', '−'); return [Math.abs(v) / 15, `A bomba queimou: ela é de 12 V e recebeu ${vt(v)}.`]; },
+    roda: (c, V) => { const v = V('+ (vermelho)', '− (preto)'); return [Math.abs(v) / 8, `O motor com roda queimou: ele é de 3 a 6 V e recebeu ${vt(v)}.`]; },
+    motor: (c, V) => { const v = V('1', '2'); return [Math.abs(v) / 13, `O motor DC queimou: recebeu ${vt(v)} e aguenta até 12 V.`]; },
+    buz: (c, V) => { const v = V('+', '−'); return [Math.abs(v) / 13, `O buzzer queimou: recebeu ${vt(v)} e aguenta até 12 V.`]; },
+    res: (c, V) => { const v = V('1', '2'), w = v * v / c.p.r; return [w / .33, `O resistor de ${eng(c.p.r, 'Ω')} queimou: ele aguenta 0,25 W e estava com ${fmt(w, 2)} W (${vt(v)}). Use uma resistência maior.`]; },
+    cap: (c, V) => { const v = V('+', '−'); return v < -2 ? [1.7, 'O capacitor estourou: o + e o − estavam invertidos.'] : [v / 26, `O capacitor estourou: recebeu ${vt(v)} e aguenta até 25 V.`]; },
+    servo: fonteDe('VCC', 'GND', 6.5, 'O servo queimou'), vib: fonteDe('VCC', 'GND', 5.7, 'O motor de vibração queimou'), rele: fonteDe('VCC', 'GND', 6.5, 'O módulo relé queimou'), laser: fonteDe('S', '−', 5.7, 'O laser queimou'),
+    ds18: fonteDe('+', '−', 5.7, 'O DS18B20 queimou'), irr: fonteDe('+', '−', 5.7, 'O receptor infravermelho queimou'), hx: fonteDe('VCC', 'GND', 5.7, 'O HX711 queimou'), rtc: fonteDe('VCC', 'GND', 5.7, 'O relógio RTC queimou'),
+    lcd: fonteDe('VCC', 'GND', 5.7, 'O LCD queimou'), lcdp: fonteDe('VDD', 'VSS', 5.7, 'O LCD queimou'), bmp: fonteDe('VCC', 'GND', 3.8, 'O BMP280 queimou'), rfid: fonteDe('3.3V', 'GND', 3.8, 'O leitor RC522 queimou'),
+    sen: (c, V) => { const d = defs(c.p.def); return !d || d.out === 'resist' ? [0] : fonteDe('VCC', 'GND', { pres: 20, lm35: 30 }[d.id] || 5.7, `O sensor “${d.name}” queimou`)(c, V); }
+  };
+  { const p = T.dht.pins(novo('dht')).map(q => q.n), a = p.find(n => /VCC|\+/i.test(n)), b = p.find(n => /GND|−/i.test(n)); QUEIMA.dht = fonteDe(a, b, 5.7, 'O DHT11 queimou'); }
+  for (const t of Object.keys(QUEIMA)) { // peça queimada vira circuito aberto
+    const d = T[t], st = d.st, cur = d.cur, upd = d.upd;
+    d.st = function (s, c, n) { if (!c.burnt) return st.call(this, s, c, n); };
+    if (cur) d.cur = function (c, v, n) { return c.burnt ? [0] : cur.call(this, c, v, n); };
+    if (upd) d.upd = function (c, v, n) { return c.burnt ? undefined : upd.call(this, c, v, n); };
+  }
+  Sim.prototype.queima = function (c, dt) {
+    if (c.t === 'led' && !c.burnt && c.L.i[0] > .024) this.avisa('w' + c.id, `O LED está com ${fmt(c.L.i[0] * 1000, 0)} mA. O recomendado é até 20 mA: na vida real ele dura pouco. Use um resistor maior.`);
+    const f = QUEIMA[c.t]; if (!f || c.burnt) return; const ps = pinos(c), V = (a, b) => { const v = this.v[c.n[ps.findIndex(p => p.n === a)]] - this.v[c.n[ps.findIndex(p => p.n === b)]]; return Number.isFinite(v) ? v : 0; };
+    const [q, m] = f(c, V); c.calor = lim((c.calor || 0) + dt * (q > 1 ? Math.min(1.5, .2 + (q - 1) * .8) : -.8), 0, 1);
+    if (c.calor >= 1) { c.burnt = true; c.vb = 0; c.rl = false; c.n = c.n.map(() => -1); c.L.i = c.L.i.map(() => 0); this.sujo = true; this.avisa('q' + c.id, m + ' Pare e simule de novo para trocar por uma peça nova.'); }
+  };
+  const nuvem = (x, y, k, cls = 'fum') => [[0, 0, 9, 0], [-9, 6, 7, .6], [8, 4, 8, 1.1], [-3, 8, 10, 1.6]].slice(0, k).map(([a, b, q, t]) => `<circle class="${cls}" style="animation-delay:${t}s" cx="${x + a}" cy="${y + b}" r="${q}" fill="#59616d" opacity=".45"/>`).join('');
+  Sim.fogo = (c, [x, y, w, h]) => { // brilho de calor, clarão, fuligem e fumaça por cima da peça
+    const cx = x + w / 2, cy = y + h / 2, q = c.burnt ? 4 : Math.floor((c.calor || 0) * 4); if (!q) return ''; const R = Math.max(12, Math.min(34, Math.min(w, h) * .45));
+    if (!c.burnt) return `<g pointer-events="none"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#ff3b1f" opacity="${.12 * q}"/><g transform="translate(${cx} ${cy}) rotate(${-90 * c.r})">${q > 1 ? nuvem(0, -8, q - 1) : ''}</g></g>`;
+    return `<g pointer-events="none"><ellipse cx="${cx}" cy="${cy}" rx="${R * 1.15}" ry="${R * .8}" fill="#0b0b0d" opacity=".5"/><ellipse cx="${cx - R * .3}" cy="${cy + R * .15}" rx="${R * .6}" ry="${R * .5}" fill="#0b0b0d" opacity=".55"/><g transform="translate(${cx} ${cy}) rotate(${-90 * c.r})"><circle class="clarao" r="${R * 1.7}" fill="#ffb020" opacity="0"/><path d="M0 -13l3 8 9 -2 -6 7 6 7 -9 -2 -3 8 -3 -8 -9 2 6 -7 -6 -7 9 2z" fill="#ff7a1f" stroke="#ffd45a" stroke-width="1.500"/>${nuvem(0, -14, 4)}<g transform="translate(${Math.min(w, h) < 45 ? `${R + 34} 0` : `0 ${R + 13}`})"><rect x="-27" y="-9" width="54" height="17" rx="8.500" fill="#c8201c"/><text y="4" font-size="10.500" font-weight="600" fill="#fff" text-anchor="middle">queimou</text></g></g></g>`;
+  };
+}

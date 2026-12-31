@@ -214,7 +214,7 @@ class Sim {
     this.P = P; this.now = 0; this.target = 0; this.ct = 0; this.sujo = true; this.avisos = new Map(); this.saiu = ''; this.lin = 0; this.rx = ''; this.acc = 0; this.ops = 0;
     this.pin = Array.from({ length: 21 }, () => ({ m: 0, v: 0, f: 0, end: 0 })); this.servos = []; this.lcds = []; this.piscou = {};
     this.liga(); if (so) return;
-    for (const c of P.comps) { c.burnt = false; c.d = {}; c.vcc = 0; c.vc = 0; c.rl = false; c.hb = null; c.v5 = false; c.vis = null; c.tc = null; c.cart = null; c.lcd = null; c.vb = 0; c.i = []; c.iac = []; c.on = false; delete c.ang; if (c.t === 'sen') { c.ef = +c.p.x; } }
+    for (const c of P.comps) { c.burnt = false; c.calor = 0; c.d = {}; c.vcc = 0; c.vc = 0; c.rl = false; c.hb = null; c.v5 = false; c.vis = null; c.tc = null; c.cart = null; c.lcd = null; c.vb = 0; c.i = []; c.iac = []; c.on = false; delete c.ang; if (c.t === 'sen') { c.ef = +c.p.x; } }
     this.sensores(0);
     this.Serial = { begin: () => { this.serOn = true; }, print: s => this.sai(s), println: s => this.sai(s + '\n'), available: () => (this.tick(2), this.rx.length), read: () => { if (!this.rx) return -1; const c = this.rx.charCodeAt(0); this.rx = this.rx.slice(1); return c; }, parseInt: () => { const m = this.rx.match(/-?\d+/); this.rx = m ? this.rx.slice(m.index + m[0].length) : ''; return m ? +m[0] | 0 : 0; }, readString: () => { const s = this.rx; this.rx = ''; return s; }, readStringUntil: k => { const h = String.fromCharCode(k), i = this.rx.indexOf(h), s = i < 0 ? this.rx : this.rx.slice(0, i); this.rx = i < 0 ? '' : this.rx.slice(i + 1); return s; }, flush() { }, setTimeout() { } };
     this.str = { length: s => s.length, toInt: s => parseInt(s) || 0, toFloat: s => parseFloat(s) || 0, charAt: (s, i) => s.charCodeAt(i) || 0, indexOf: (s, k) => s.indexOf(k), substring: (s, a, b) => s.substring(a, b), equals: (a, b) => +(a === b) };
@@ -355,6 +355,7 @@ class Sim {
     this.sinc(); const m = x => this.acc ? x / this.acc : 0;
     for (const c of this.P.comps) {
       c.L = { i: T[c.t].cur ? c.i.map((x, k) => this.acc ? m(c.iac[k] || 0) : x) : [] };
+      this.queima?.(c, dt);
       if (c.t === 'uno') { const p = this.pin[13]; c.L.led13 = p.m === 1 ? p.v : 0; c.L.tx = this.saiu.length !== this.eraS; this.eraS = this.saiu.length; }
       if (T[c.t].mb) Object.assign(c.L, { mx: this.mx.slice(), bt: this.bt, br: this.brilho, px: this.px });
       if (c.t === 'lcdp') this.verLCD4(c); if (c.t === 'rtc') c.L.hora = this.agora().toLocaleTimeString('pt-BR');
