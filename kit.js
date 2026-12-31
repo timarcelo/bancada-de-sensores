@@ -369,7 +369,24 @@ Object.assign(Sim.prototype, {
     const [q, m] = f(c, V); c.calor = lim((c.calor || 0) + dt * (q > 1 ? Math.min(1.5, .2 + (q - 1) * .8) : -.8), 0, 1);
     if (c.calor >= 1) { c.burnt = true; c.vb = 0; c.rl = false; c.n = c.n.map(() => -1); c.L.i = c.L.i.map(() => 0); this.sujo = true; this.avisa('q' + c.id, m + ' Pare e simule de novo para trocar por uma peça nova.'); }
   };
+  // as placas: tensão demais queima a placa inteira; corrente demais queima só o pino
+  Sim.prototype.queimaPlaca = function (dt) {
+    const B = this.uno; if (!B || B.burnt) return; const v = this.v, mb = this.mb, no = mb ? 'A micro:bit' : 'O Arduino', novo_ = ' Pare e simule de novo para usar uma placa nova.', sobe = q => dt * (q > 1 ? Math.min(1.5, .2 + (q - 1) * .8) : -.8);
+    const R = [], mais = (n, max, fator, m) => { if (n !== undefined && Number.isFinite(v[n])) R.push([v[n] <= max ? 0 : 1 + (v[n] - max) * fator, m]); };
+    mais(this.n5, 5.12, 1, `${no} queimou: uma fonte externa pôs mais de 5 V no pino 5V, que não tem proteção. No Arduino, ligue fontes de 7 a 12 V no pino VIN.`);
+    mais(this.n3, 3.6, 1, `${no} queimou: entrou tensão demais no pino de 3,3 V.`); mais(this.nv, 4.05, 3, 'A Robotbit queimou: a alimentação dela aceita de 3 a 5 V.');
+    if (this.nm.VIN !== undefined) { mais(this.nm.VIN, 20, .5, 'O Arduino queimou: o pino VIN aceita no máximo 20 V, e o recomendado é de 7 a 12 V.'); if (v[this.nm.VIN] < -1.5) R.push([1.6, 'O Arduino queimou: o + e o − da fonte estavam invertidos no VIN.']); }
+    this.pin.forEach((p, i) => {
+      const n = this.pn[i]; if (n === undefined || this.mortos?.has(i)) return; const x = v[n], max = mb ? 3.8 : 5.7;
+      if (x > max) R.push([1 + (x - max) * .25, `${no} queimou: o pino ${this.np(i)} recebeu ${vt(x)} e aguenta até ${mb ? '3,3' : '5'} V. Use um divisor de tensão.`]); else if (x < -.8) R.push([1.6, `${no} queimou: o pino ${this.np(i)} recebeu tensão negativa (${fmt(x, 1)} V).`]);
+      if (p.m !== 1) { p.cal = 0; return; } const a = Math.abs(p.v * this.vl - x) / (mb ? 100 : 25), q = a / (mb ? .024 : .06); p.cal = lim((p.cal || 0) + sobe(q), 0, 1);
+      if (p.cal >= 1) { (this.mortos ??= new Set()).add(i); this.sujo = true; const f = pinos(B).find((_, k) => B.n[k] === n); if (f) (B.pq ??= []).push([f.x, f.y]); this.avisos.delete('p' + i); this.avisa('m' + i, `O pino ${this.np(i)} queimou: passaram ${fmt(a * 1000, 0)} mA e o limite é ${mb ? 'perto de 15' : '40'} mA. O resto da placa ainda funciona.${novo_}`); }
+    });
+    const [q, m] = R.reduce((a, b) => b[0] > a[0] ? b : a, [0, '']); B.calor = lim((B.calor || 0) + sobe(q), 0, 1);
+    if (B.calor >= 1) { B.burnt = true; this.gen = null; this.sujo = true; this.avisa('placa', m + novo_); }
+  };
   const nuvem = (x, y, k, cls = 'fum') => [[0, 0, 9, 0], [-9, 6, 7, .6], [8, 4, 8, 1.1], [-3, 8, 10, 1.6]].slice(0, k).map(([a, b, q, t]) => `<circle class="${cls}" style="animation-delay:${t}s" cx="${x + a}" cy="${y + b}" r="${q}" fill="#59616d" opacity=".45"/>`).join('');
+  Sim.pinosQueimados = c => c.pq.map(([x, y]) => `<g pointer-events="none" transform="translate(${x} ${y})"><circle r="8" fill="#0b0b0d" opacity=".7"/><path d="M-4 -4l8 8M4 -4l-8 8" stroke="#ff7a1f" stroke-width="2.400" stroke-linecap="round"/><g transform="rotate(${-90 * c.r}) scale(.7)">${nuvem(0, -8, 3)}</g></g>`).join('');
   Sim.fogo = (c, [x, y, w, h]) => { // brilho de calor, clarão, fuligem e fumaça por cima da peça
     const cx = x + w / 2, cy = y + h / 2, q = c.burnt ? 4 : Math.floor((c.calor || 0) * 4); if (!q) return ''; const R = Math.max(12, Math.min(34, Math.min(w, h) * .45));
     if (!c.burnt) return `<g pointer-events="none"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#ff3b1f" opacity="${.12 * q}"/><g transform="translate(${cx} ${cy}) rotate(${-90 * c.r})">${q > 1 ? nuvem(0, -8, q - 1) : ''}</g></g>`;

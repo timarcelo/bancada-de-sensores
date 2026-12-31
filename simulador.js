@@ -69,7 +69,7 @@ const T = {
   uno: {
     n: 'Arduino Uno R3', w: 280, h: 180, solo: true, p: {}, hot: [{ k: 'reset', x: 20, y: 14, r: 11 }], une: [['SDA', 'A4'], ['SCL', 'A5'], ['IOREF', '5V']],
     pins() { return this._p ??= [...['SCL', 'SDA', 'AREF', 'GND.1', '13', '12', '11', '10', '9', '8'].map((n, i) => ({ n, x: 60 + i * 10, y: 10 })), ...['7', '6', '5', '4', '3', '2', '1', '0'].map((n, i) => ({ n, x: 180 + i * 10, y: 10 })), ...['IOREF', 'RESET', '3V3', '5V', 'GND.2', 'GND.3', 'VIN'].map((n, i) => ({ n, x: 110 + i * 10, y: 170 })), ...[0, 1, 2, 3, 4, 5].map(i => ({ n: 'A' + i, x: 200 + i * 10, y: 170 }))]; },
-    st(s, c, n) { s.D(c, 0, n[this.pins().findIndex(p => p.n === '5V')], n[this.pins().findIndex(p => p.n === 'VIN')], .4, 1); },
+    st(s, c, n) { if (!c.burnt) s.D(c, 0, n[this.pins().findIndex(p => p.n === '5V')], n[this.pins().findIndex(p => p.n === 'VIN')], .4, 1); },
     draw(c, L) {
       const t = (x, y, a, z = 7, k = 'middle') => `<text x="${x}" y="${y}" font-size="${z}" fill="#fff" text-anchor="${k}">${a}</text>`, on = L && L.led13 > .02, furo = (x, y) => `<circle cx="${x}" cy="${y}" r="5.500" fill="var(--desk)" stroke="#d8dfe6" stroke-width="1.6"/>`, smd = (x, y, k) => `<rect x="${x}" y="${y}" width="9" height="5.500" rx="1" fill="${k}"/><path d="M${x} ${y}h2v5.500h-2zM${x + 7} ${y}h2v5.500h-2z" fill="#dfe3e8"/>`, cap = (x, y) => `<rect x="${x - 11}" y="${y - 11}" width="22" height="22" rx="3" fill="#23262b"/><circle cx="${x}" cy="${y}" r="10" fill="#d3d8de"/><path d="M${x - 9} ${y - 4}a10 10 0 0118 0z" fill="#2c3036"/>`;
       let s = `<path d="M6 0H262L268 8V20L280 32V150L268 162V174L262 180H6L0 174V6Z" fill="#1769a8"/><path d="M0 172L6 180H262L268 174V169H0Z" fill="#0f4c7d"/><path d="M96 88h40l12 12h26M110 128h30l10-10h22M206 96h18l14-14h16M206 118h20l10 10v18M190 134v14h18" fill="none" stroke="#2f86c9" stroke-width="1.6"/>${furo(48, 10)}${furo(262, 44)}${furo(262, 138)}${furo(54, 170)}
@@ -214,7 +214,7 @@ class Sim {
     this.P = P; this.now = 0; this.target = 0; this.ct = 0; this.sujo = true; this.avisos = new Map(); this.saiu = ''; this.lin = 0; this.rx = ''; this.acc = 0; this.ops = 0;
     this.pin = Array.from({ length: 21 }, () => ({ m: 0, v: 0, f: 0, end: 0 })); this.servos = []; this.lcds = []; this.piscou = {};
     this.liga(); if (so) return;
-    for (const c of P.comps) { c.burnt = false; c.calor = 0; c.d = {}; c.vcc = 0; c.vc = 0; c.rl = false; c.hb = null; c.v5 = false; c.vis = null; c.tc = null; c.cart = null; c.lcd = null; c.vb = 0; c.i = []; c.iac = []; c.on = false; delete c.ang; if (c.t === 'sen') { c.ef = +c.p.x; } }
+    for (const c of P.comps) { c.burnt = false; c.calor = 0; c.pq = null; c.d = {}; c.vcc = 0; c.vc = 0; c.rl = false; c.hb = null; c.v5 = false; c.vis = null; c.tc = null; c.cart = null; c.lcd = null; c.vb = 0; c.i = []; c.iac = []; c.on = false; delete c.ang; if (c.t === 'sen') { c.ef = +c.p.x; } }
     this.sensores(0);
     this.Serial = { begin: () => { this.serOn = true; }, print: s => this.sai(s), println: s => this.sai(s + '\n'), available: () => (this.tick(2), this.rx.length), read: () => { if (!this.rx) return -1; const c = this.rx.charCodeAt(0); this.rx = this.rx.slice(1); return c; }, parseInt: () => { const m = this.rx.match(/-?\d+/); this.rx = m ? this.rx.slice(m.index + m[0].length) : ''; return m ? +m[0] | 0 : 0; }, readString: () => { const s = this.rx; this.rx = ''; return s; }, readStringUntil: k => { const h = String.fromCharCode(k), i = this.rx.indexOf(h), s = i < 0 ? this.rx : this.rx.slice(0, i); this.rx = i < 0 ? '' : this.rx.slice(i + 1); return s; }, flush() { }, setTimeout() { } };
     this.str = { length: s => s.length, toInt: s => parseInt(s) || 0, toFloat: s => parseFloat(s) || 0, charAt: (s, i) => s.charCodeAt(i) || 0, indexOf: (s, k) => s.indexOf(k), substring: (s, a, b) => s.substring(a, b), equals: (a, b) => +(a === b) };
@@ -252,9 +252,9 @@ class Sim {
         D(c, k, a, b, vf, r) { this.ds.push([c, k, a, b, vf]); if (c.d[k]) this.V(a, b, vf, r); else this.R(a, b, 1e8); }
       };
       for (const c of this.P.comps) T[c.t].st?.(s, c, c.n);
-      if (this.uno) {
+      if (this.uno && !this.uno.burnt) {
         if (this.n5 !== undefined) s.V(this.n5, 0, 5, .2); if (this.n3 !== undefined) s.V(this.n3, 0, 3.3, .5); if (this.nv !== undefined) s.V(this.nv, 0, 3.7, .1);
-        this.pin.forEach((p, i) => { const n = this.pn[i]; if (n === undefined) return; if (p.m === 1) s.V(n, 0, alto(p) ? this.vl : 0, this.mb ? 100 : 25); else if (p.m === 2) s.V(n, 0, this.vl, this.mb ? 13e3 : 3e4); else if (p.m === 3) s.R(n, 0, 13e3); });
+        this.pin.forEach((p, i) => { const n = this.pn[i]; if (n === undefined) return; if (this.mortos?.has(i)) { s.R(n, 0, 1e5); return; } if (p.m === 1) s.V(n, 0, alto(p) ? this.vl : 0, this.mb ? 100 : 25); else if (p.m === 2) s.V(n, 0, this.vl, this.mb ? 13e3 : 3e4); else if (p.m === 3) s.R(n, 0, 13e3); });
         if (this.uno.t === 'rbit') ['M1A', 'M1B', 'M2A', 'M2B'].forEach((m, i) => { const v = this.mv?.[i] || 0; s.V(this.nm[m + '+'], 0, v > 0 ? 3.7 * v : 0, 1); s.V(this.nm[m + '−'], 0, v < 0 ? -3.7 * v : 0, 1); });
       }
       for (let i = 0; i < N; i++) at(i, i, 1e-9);
@@ -282,10 +282,10 @@ class Sim {
       const peso = fim - ini, v = this.resolve(p => p.v > ini); ini = fim;
       for (let i = 0; i < V.length; i++) V[i] += v[i] * peso;
       for (const c of this.P.comps) { const m = T[c.t].cur?.(c, v, c.n); if (!m) continue; m.forEach((x, k) => c.i[k] = (c.i[k] || 0) + x * peso); const a = T[c.t].chk?.(c, m); if (a) { this.avisa(c.id, a); if (c.burnt) this.sujo = true; } if (c.t === 'bat' && m[0] > 1) this.avisa('b' + c.id, 'Curto-circuito na bateria: a corrente passou de 1 A.'); }
-      if (this.uno) {
+      if (this.uno && !this.uno.burnt) {
         if ((this.n5 !== undefined && (5 - v[this.n5]) / .2 > .8) || (this.n3 !== undefined && (3.3 - v[this.n3]) / .5 > .8) || (this.nv !== undefined && (3.7 - v[this.nv]) / .1 > 3)) this.avisa('curto', 'Curto-circuito na alimentação da placa. Confira os fios entre a alimentação e o GND.');
         this.pin.forEach((p, i) => {
-          const n = this.pn[i]; if (n === undefined) return;
+          const n = this.pn[i]; if (n === undefined || this.mortos?.has(i)) return;
           if (p.m === 1 && Math.abs((p.v > ini - peso ? this.vl : 0) - v[n]) / (this.mb ? 100 : 25) > (this.mb ? .016 : .045)) this.avisa('p' + i, `O pino ${this.np(i)} está fornecendo corrente demais e poderia queimar. Use um resistor, ou um relé para cargas maiores.`);
           if (this.mb && p.m !== 1 && v[n] > 3.7) this.avisa('u' + i, `O pino ${this.np(i)} recebeu ${fmt(v[n])} V, mas a micro:bit aceita no máximo 3,3 V. Use um divisor de tensão.`);
         });
@@ -353,6 +353,7 @@ class Sim {
     if (this.gen) { while (this.now < this.target && performance.now() < this.prazo) this.gen.next(); this.lento = this.now < this.target; this.target = Math.max(this.now, this.lento ? 0 : this.target); if (this.lento) this.target = this.now; } else this.now = this.target;
     this.pin.forEach((p, i) => { if (p.end && this.now >= p.end) this.noTone(i); });
     this.sinc(); const m = x => this.acc ? x / this.acc : 0;
+    this.queimaPlaca?.(dt);
     for (const c of this.P.comps) {
       c.L = { i: T[c.t].cur ? c.i.map((x, k) => this.acc ? m(c.iac[k] || 0) : x) : [] };
       this.queima?.(c, dt);
@@ -368,5 +369,5 @@ class Sim {
     }
   }
   svr(c) { if (!this.sv || this.uno.t !== 'rbit' || !(this.v[c.n[1]] - this.v[c.n[0]] > 3.5)) return; for (const k in this.sv) if (this.nm['S' + k] === c.n[2]) return { a: this.sv[k] }; }
-  som() { if (this.mb && this.mus) return this.mus; for (const c of this.P.comps) if (c.t === 'buz' && Math.abs(c.L?.i[0]) > .003) { const p = this.uno && this.pin.find((p, i) => p.f && this.pn[i] === c.n[0]); if (p) return p.f; if (c.p.tp === 'ativo') return 2300; if (this.uno && this.pin.some((p, i) => p.m === 1 && p.v > 0 && p.v < 1 && this.pn[i] === c.n[0])) return 490; } return 0; }
+  som() { if (this.uno?.burnt) return 0; if (this.mb && this.mus) return this.mus; for (const c of this.P.comps) if (c.t === 'buz' && Math.abs(c.L?.i[0]) > .003) { const p = this.uno && this.pin.find((p, i) => p.f && this.pn[i] === c.n[0]); if (p) return p.f; if (c.p.tp === 'ativo') return 2300; if (this.uno && this.pin.some((p, i) => p.m === 1 && p.v > 0 && p.v < 1 && this.pn[i] === c.n[0])) return 490; } return 0; }
 }
