@@ -3,8 +3,8 @@
 'use strict';
 class ErroC extends Error { constructor(m, line) { super(m); this.line = line; } }
 
-const TIPOS = { int: 'int', short: 'int', word: 'uint', long: 'long', float: 'float', double: 'float', bool: 'bool', boolean: 'bool', char: 'char', byte: 'byte', uint8_t: 'byte', int8_t: 'char', int16_t: 'int', uint16_t: 'uint', int32_t: 'long', uint32_t: 'ulong', size_t: 'uint', String: 'String', void: 'void', Servo: 'Servo', LiquidCrystal_I2C: 'LCD', LiquidCrystal: 'LCD4', DHT: 'DHT', RTC_DS3231: 'RTC', DateTime: 'DateTime', Keypad: 'Keypad', MFRC522: 'RC522', Adafruit_PN532: 'PN532' };
-const OBJ = new Set(['Servo', 'LCD', 'LCD4', 'DHT', 'RTC', 'Keypad', 'RC522', 'PN532']); // objetos de biblioteca, criados por R.new…
+const TIPOS = { int: 'int', short: 'int', word: 'uint', long: 'long', float: 'float', double: 'float', bool: 'bool', boolean: 'bool', char: 'char', byte: 'byte', uint8_t: 'byte', int8_t: 'char', int16_t: 'int', uint16_t: 'uint', int32_t: 'long', uint32_t: 'ulong', size_t: 'uint', String: 'String', void: 'void', Servo: 'Servo', LiquidCrystal_I2C: 'LCD', LiquidCrystal: 'LCD4', DHT: 'DHT', RTC_DS3231: 'RTC', DateTime: 'DateTime', Keypad: 'Keypad', MFRC522: 'RC522', Adafruit_PN532: 'PN532', HX711: 'HX' };
+const OBJ = new Set(['Servo', 'LCD', 'LCD4', 'DHT', 'RTC', 'Keypad', 'RC522', 'PN532', 'HX']); // objetos de biblioteca, criados por R.new…
 const CONV = { int: 'I16', uint: 'U16', long: 'I32', ulong: 'U32', byte: 'U8', char: 'I8', bool: 'B1', float: 'F' };
 const POSTO = { bool: 0, char: 0, byte: 0, int: 0, uint: 1, long: 2, ulong: 3, float: 4 };
 const PROMO = ['int', 'uint', 'long', 'ulong', 'float'];
@@ -34,6 +34,7 @@ const METODOS = {
   RC522: { PCD_Init: 'void', PICC_IsNewCardPresent: '*bool', PICC_ReadCardSerial: 'bool', PICC_HaltA: 'void', PCD_StopCrypto1: 'void' }, // * = gasta tempo de simulação
   PN532: { begin: 'void', SAMConfig: 'bool', getFirmwareVersion: 'ulong', readPassiveTargetID: '*bool' },
   Keypad: { getKey: 'char' },
+  HX: { begin: 'void', is_ready: 'bool', wait_ready: '*void', read: '*long', read_average: '*long', get_value: '*float', get_units: '*float', tare: '*void', set_scale: 'void', get_scale: 'float', set_offset: 'void', get_offset: 'long', power_down: 'void', power_up: 'void' },
   RTC: { begin: 'bool', lostPower: 'bool', adjust: 'void', now: 'DateTime' },
   DateTime: { year: 'int', month: 'int', day: 'int', hour: 'int', minute: 'int', second: 'int', dayOfTheWeek: 'int' },
   String: { length: 'uint', toInt: 'long', toFloat: 'float', charAt: 'char', indexOf: 'int', substring: 'String', trim: 'void', equals: 'bool', toUpperCase: 'void', toLowerCase: 'void' }
