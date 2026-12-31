@@ -225,7 +225,7 @@ document.addEventListener('keydown', e => {
 });
 
 // ---------- paleta ----------
-function mini(t, p) { const c = novo(t, p), d = T[t], b = t === 'res' ? [-3, -14, 46, 32] : p?.def === 'dist' ? [-40, 0, 160, 86] : p?.def === 'chuva' ? [-76, -12, 160, 96] : p?.def === 'solo' ? [-40, -8, 124, 92] : t === 'bomba' || t === 'fonte' ? [-20, -38, d.w + 28, d.h + 46] : [-8, -8, d.w + 16, d.h + 16]; return `<svg viewBox="${b.join(' ')}" aria-hidden="true">${d.draw(c, null)}</svg>`; }
+function mini(t, p) { const c = novo(t, p), d = T[t], b = t === 'res' ? [-3, -14, 46, 32] : p?.def === 'dist' ? [-40, 0, 160, 86] : t === 'dht' ? [-16, -26, 92, 122]: p?.def === 'chuva' ? [-76, -12, 160, 96] : p?.def === 'solo' ? [-40, -8, 124, 92] : t === 'bomba' || t === 'fonte' ? [-20, -38, d.w + 28, d.h + 46] : [-8, -8, d.w + 16, d.h + 16]; return `<svg viewBox="${b.join(' ')}" aria-hidden="true">${d.draw(c, null)}</svg>`; }
 let IT = []; const sm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function paleta() {
   IT = []; const bt = ([t, n, p = {}]) => { IT.push({ t, p }); return `<button data-i="${IT.length - 1}" data-n="${esc(sm(n))}">${mini(t, p)}<span>${esc(n)}</span></button>`; }, põe = (id, l) => { $(id).innerHTML = l.map(bt).join(''); }, sn = d => ['sen', d.mod ? `${d.name} ${d.mod}` : d.name, { def: d.id }];

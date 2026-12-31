@@ -15,9 +15,12 @@ function moduloD(c, L, cor, v, nome) { const d = defs(c.p.def), on = L && digi(d
 
 Object.assign(T, {
   dht: {
-    n: 'DHT11', w: 60, h: 90, p: { t: 25, u: 60 }, f: [['t', 'Temperatura (°C)', 'range', 0, 50], ['u', 'Umidade do ar (%)', 'range', 20, 80]], box: [0, 0, 60, 74],
+    n: 'DHT11', w: 60, h: 90, p: { t: 25, u: 60 }, f: [['t', 'Temperatura (°C)', 'range', 0, 50], ['u', 'Umidade do ar (%)', 'range', 20, 80]], box: [-9, -20, 78, 96],
     pins: () => ['VCC', 'DADOS', 'sem uso', 'GND'].map((n, i) => ({ n, x: i * 20, y: 90 })),
-    draw: (c, L) => `${[0, 20, 40, 60].map((x, i) => `<path d="M${9 + i * 14} 72L${x} 80V90" fill="none" stroke="#8b8e94" stroke-width="2.400"/>`).join('')}<rect width="60" height="74" rx="4" fill="#1b86c9"/><path d="M0 68h60v2a4 4 0 01-4 4H4a4 4 0 01-4-4z" fill="#0f5d91"/>${[0, 1, 2, 3].map(r => [0, 1, 2, 3].map(k => `<rect x="${7 + k * 12}" y="${7 + r * 9}" width="9" height="5" rx="1" fill="#0b456c"/>`).join('')).join('')}${tk(30, 54, L ? `${Math.round(c.p.t)} °C` : 'DHT11', 10)}${tk(30, 65, L ? `${Math.round(c.p.u)} %` : '', 10)}`,
+    draw(c, L) { // como na foto: grade com 3 colunas de furos, recortes nas laterais e pernas retas
+      const f = (x, y, w = 10) => `<rect x="${x}" y="${y}" width="${w}" height="9" rx="1" fill="#0a4a63"/><rect x="${x}" y="${y}" width="${w}" height="2.500" rx="1" fill="#06303f"/>`, ys = [-11, 2, 15, 28, 41];
+      return `<path d="M0 72V90M20 72V90M40 72V90M60 72V90" stroke="#a9aeb6" stroke-width="3.200"/><path d="M-1 72V90M19 72V90M39 72V90M59 72V90" stroke="#e6e9ed" stroke-width="1"/><rect x="-9" y="-20" width="78" height="96" rx="4" fill="#0f7fb0"/><rect x="-9" y="-20" width="78" height="90" rx="4" fill="#17a3dc"/><path d="M-5 -18.500H65" stroke="#6fd0f5" stroke-width="2" stroke-linecap="round"/>${ys.map(y => [8, 25, 42].map(x => f(x, y)).join('')).join('')}${[2, 15, 41].map(y => f(-9, y, 6) + f(63, y, 6)).join('')}<path d="M13 -5l3 3M31 21l4 3M47 34l3 2M29 47l4 1M14 34l4 2" stroke="#8fa08a" stroke-width="1.600"/>${tk(30, 64, L ? `${Math.round(c.p.t)} °C  ${Math.round(c.p.u)} %` : 'DHT11', L ? 9.5 : 10)}`;
+    },
     st: (s, c, n) => { s.R(n[0], n[3], 5000); s.R(n[1], n[0], 1e4); }
   },
   rtc: {
