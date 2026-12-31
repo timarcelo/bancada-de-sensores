@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Bancada de sensores</title>
+<meta name="claude:search" content="Simulador de circuitos em português para sala de aula: a pessoa arrasta componentes para a bancada, liga fios, escreve código Arduino ou MakeCode e simula. Tem protoboard, LEDs, multímetro, LCD, monitor serial, missões e um criador de sensores próprios com curva de resposta. Aceita Arduino Uno e micro:bit com Robotbit V2. Visual em tons de azul. Parecido com Tinkercad Circuits e Cirkit Designer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1b31);--desk:light-dark(#e3edfc,#16253f);--dot:light-dark(#a9c2e8,#31476d);--ink:light-dark(#0c1f42,#eef4ff);--soft:light-dark(#465a80,#a9bbdb);--line:light-dark(#c5d6f0,#2c426a);--y:light-dark(#1456c4,#1d62d6);--red:light-dark(#c8201c,#ff8078);--field:light-dark(#fff,#0a1426)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;display:grid;grid-template:auto minmax(0,1fr)/216px minmax(0,1fr) 380px;grid-template-areas:"top top top" "pal desk side";overflow:hidden}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.1;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1.5px solid var(--line);background:var(--bg);border-radius:6px;min-height:40px;padding:4px 14px;font-weight:600}
+button:hover{border-color:var(--ink)}button:disabled{opacity:.4;cursor:default}
+select,input:not([type=range],[type=color],[type=checkbox]){border:1.5px solid var(--line);border-radius:6px;background:var(--field);min-height:40px;padding:4px 10px;width:100%}
+input[type=range]{width:100%;accent-color:#2f7bff;height:28px;margin:0}
+:focus-visible{outline:3px solid #58a0ff;outline-offset:1px}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{grid-area:top;background:var(--y);color:#fff;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px}
+header h1{font-size:26px;margin-right:auto}
+header button,header select:not([type]){background:#0d3f96;border-color:#7fb0ff;color:#fff;width:auto}header button:hover{border-color:#fff}
+header .pri{background:#fff;color:#0d3f96;border-color:#fff;min-width:118px}header .pri.on{background:#c8201c;border-color:#fff;color:#fff}
+</style>
+<header><h1>Bancada de sensores</h1>
+<select id="ex" aria-label="Abrir um exemplo"></select>
+<button id="undo" aria-label="Desfazer" title="Desfazer no circuito (Ctrl+Z)">↶</button><button id="redo" aria-label="Refazer" title="Refazer no circuito (Ctrl+Y)">↷</button>
+<button id="share">Salvar / abrir</button><button id="run" class="pri">Simular</button></header>
+<style>
+#pal{grid-area:pal;overflow:auto;border-right:1.5px solid var(--line);padding:12px}
+#pal h2{font-size:17px;margin:14px 0 6px}#pal h2:first-of-type{margin-top:12px}
+#pal .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#pal .g button{padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:13px;line-height:1.15;font-weight:500;height:86px;touch-action:manipulation}
+#pal svg{height:44px;width:100%;pointer-events:none}
+#busca{margin-top:8px}
+#new{width:100%;background:var(--y);border-color:var(--y);color:#fff}
+</style>
+<nav id="pal" aria-label="Componentes"><button id="new">Criar sensor</button><input id="busca" type="search" placeholder="Buscar peça" aria-label="Buscar peça" autocomplete="off"><h2>Placas</h2><div class="g" id="ppl"></div><h2>Meus sensores</h2><div class="g" id="pmy"></div><p id="noMy" style="font-size:14px;color:var(--soft);margin:0">Os sensores que você criar aparecem aqui.</p><h2>Sensores</h2><div class="g" id="psen"></div><h2>Motores e atuadores</h2><div class="g" id="patu"></div><h2>Telas, teclado e relógio</h2><div class="g" id="ptel"></div><h2>Peças básicas</h2><div class="g" id="pcomp"></div></nav>
+<style>
+main{grid-area:desk;position:relative;background:var(--desk);overflow:hidden}
+#cv{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;outline-offset:-3px}
+#cv text{font-family:Barlow,sans-serif}
+#tools{position:absolute;top:10px;right:10px;display:flex;gap:6px}#tools button{padding:0 12px}
+#warn{position:absolute;top:10px;left:10px;right:200px;display:grid;gap:6px;justify-items:start;pointer-events:none}
+#warn div{background:#c8201c;color:#fff;border-radius:6px;padding:6px 12px;font-size:15px;max-width:440px}
+#warn .ok{background:#17181a}
+#env{position:absolute;left:10px;right:10px;bottom:10px;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px 14px;max-height:42%;overflow:auto}
+#frente{position:absolute;right:10px;bottom:10px;width:clamp(150px,34%,290px);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px 12px 10px}#frente h2{font-size:16px;margin-bottom:4px}#frente>div{position:relative}#frente svg{display:block;width:100%}#frente button{position:absolute;min-height:0;padding:0;border:0;background:none;border-radius:8px;touch-action:none}#frente button:hover{background:#ffffff1f}
+.ct #env{right:calc(clamp(150px,34%,290px) + 20px)}
+.cards{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px;font-size:15px}.cards span{margin-right:4px}.cards button{min-height:36px;padding:2px 12px}.cards [aria-pressed=true]{background:var(--y);border-color:var(--y);color:#fff}
+#env h2{font-size:16px;margin-bottom:4px}
+#env .r{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr) 92px;gap:12px;align-items:center;font-size:15px}
+#env output{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+#tip{position:absolute;pointer-events:none;background:#17181a;color:#fff;font-size:13px;padding:3px 8px;border-radius:4px;white-space:nowrap}
+</style>
+<main id="desk"><svg id="cv" tabindex="0" role="application" aria-label="Bancada do circuito"><defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="var(--dot)"/></pattern></defs><g id="vp"><rect x="-5010" y="-5010" width="10000" height="10000" fill="url(#dots)"/><g id="gb"></g><g id="gc"></g><g id="gw"></g><g id="go"></g></g></svg>
+<div id="warn" aria-live="polite"></div>
+<div id="tools"><button id="zo" aria-label="Diminuir zoom">−</button><button id="zi" aria-label="Aumentar zoom">+</button><button id="fit">Enquadrar</button></div>
+<div id="frente" hidden><h2>micro:bit</h2><div><svg id="telas" viewBox="-2 -9 138 111" aria-hidden="true"></svg><button data-k="logo" aria-label="Tocar no logo" style="left:42%;top:9%;width:15%;height:18%"></button><button data-k="A" aria-label="Botão A" style="left:5%;top:36%;width:19%;height:27%"></button><button data-k="B" aria-label="Botão B" style="left:74%;top:36%;width:19%;height:25%"></button><button data-k="AB" aria-label="Botões A e B juntos" style="left:72%;top:61%;width:23%;height:14%"></button></div></div>
+<div id="env" hidden><h2>Ambiente</h2><div id="envr"></div></div><div id="tip" hidden></div></main>
+<style>
+#side{grid-area:side;border-left:1.5px solid var(--line);display:flex;flex-direction:column}
+#tabs{display:flex;border-bottom:1.5px solid var(--line);flex:none}
+#tabs button{flex:1;border:0;border-radius:0;border-bottom:4px solid transparent;min-height:46px;padding:4px}#tabs [aria-selected=true]{border-color:var(--y)}
+#modo{display:flex;gap:6px;align-items:center;padding:8px 12px;border-bottom:1.5px solid var(--line)}#modo button{min-height:36px;padding:2px 12px}#modo [aria-pressed=true]{background:var(--y);border-color:var(--y);color:#fff}#lang{flex:1;font-size:14px;color:var(--soft);padding-left:6px}
+#bl{flex:1 1 70%;position:relative;min-height:160px;overflow:hidden}
+.blocklyWidgetDiv,.blocklyDropDownDiv,.blocklyTooltipDiv{z-index:40}
+#bl .blocklyTreeRow{height:34px;line-height:34px;margin-bottom:2px}#bl .blocklyTreeLabel{font-size:15px}
+.blk #ser{flex-basis:25%}
+.pane{flex:1;overflow:auto;padding:14px;min-height:0}
+#pcode{display:flex;flex-direction:column;padding:0}
+#ed{flex:1 1 60%;display:flex;overflow:auto;background:var(--field);min-height:120px}
+#ln{flex:none;padding:10px 8px;text-align:right;color:var(--soft);white-space:pre;user-select:none}#ln b{background:#c8201c;color:#fff}
+#ln,#code{font:14px/21px "JetBrains Mono",monospace}
+#code{flex:1;border:0;background:none;resize:none;padding:10px 6px;white-space:pre;overflow-x:auto;overflow-y:hidden;tab-size:2;outline:none}
+#err{background:#c8201c;color:#fff;padding:8px 14px;font-size:15px}
+#ser{flex:0 0 36%;border-top:1.5px solid var(--line);display:flex;flex-direction:column;min-height:130px}
+#ser>div{display:flex;gap:6px;align-items:center;padding:6px 12px}#ser h2{font-size:16px;margin-right:auto}#ser button{min-height:32px;padding:0 10px;font-size:14px}
+#out{flex:1;margin:0;overflow:auto;padding:4px 12px;font:13px/19px "JetBrains Mono",monospace;white-space:pre-wrap}
+#plot{flex:1;width:100%;min-height:0}
+#sin{border-radius:0!important;border-width:1.5px 0 0!important}
+.f{display:block;margin:0 0 12px;font-size:15px;font-weight:500}.f>*{display:block;margin-top:4px;font-weight:400}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#pinsp h2,#pgui h2{font-size:22px;margin-bottom:8px}#pinsp p,#pgui p{margin:0 0 12px}
+#pinsp pre{background:var(--desk);padding:10px;border-radius:6px;font:13px/19px "JetBrains Mono",monospace;overflow:auto;max-height:260px}
+.sw{display:flex;gap:6px;flex-wrap:wrap}.sw button{width:40px;padding:0}.sw [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.mi{border-top:1.5px solid var(--line);padding:14px 0}.mi h3{font-size:19px;margin-bottom:6px}.mi ol{margin:0 0 10px;padding-left:20px}.mi .st{font-weight:600}.mi.done .st{background:var(--y);color:#fff;padding:4px 10px;border-radius:4px;display:inline-block}
+@media(min-width:1041px){body.blk{grid-template-columns:200px minmax(0,1fr) minmax(430px,40vw)}}
+body.full #side{position:fixed;inset:0;z-index:30;background:var(--bg)}
+@media(max-width:1040px){body{grid-template:auto auto minmax(0,1.15fr) minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"top" "pal" "desk" "side"}
+#side{border-left:0;border-top:1.5px solid var(--line)}
+#pal{border-right:0;border-bottom:1.5px solid var(--line);display:flex;gap:6px;align-items:center;padding:6px 10px;overflow-x:auto}#pal h2,#pal p{display:none}#pal .g{display:contents}#pal .g button{flex:0 0 84px;height:70px;font-size:13px}#pal svg{height:30px}#new{flex:0 0 104px;height:70px}#busca{flex:0 0 130px;margin:0}header h1{font-size:21px}#warn{right:10px;top:58px}
+#ser{flex-basis:44%}}
+@media(max-width:600px){header h1{width:100%}header{gap:6px;padding:8px 10px}header button{padding:4px 10px}#ex{flex:1}header .pri{min-width:90px}#env .r{grid-template-columns:86px minmax(0,1fr) 78px;gap:8px}.ct #env .r{grid-template-columns:minmax(0,1fr) auto;gap:0 8px}.ct #env input{grid-column:1/-1;grid-row:2}#tools button{min-height:44px}}
+</style>
+<aside id="side"><div id="tabs" role="tablist"><button role="tab" data-t="pcode" aria-selected="true">Código</button><button role="tab" data-t="pinsp" aria-selected="false">Componente</button><button role="tab" data-t="pgui" aria-selected="false">Missões</button></div>
+<div class="pane" id="pcode"><div id="modo"><button id="mbl" aria-pressed="true">Blocos</button><button id="mtx" aria-pressed="false">Texto</button><span id="lang"></span><button id="amp">Ampliar</button></div><div id="bl"></div><div id="ed"><div id="ln">1</div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código do programa"></textarea></div><div id="err" role="alert" hidden></div>
+<div id="ser"><div><h2>Monitor serial</h2><button id="bplot" aria-pressed="false">Gráfico</button><button id="clr">Limpar</button><button id="mute" aria-pressed="false">Som ligado</button></div><pre id="out"></pre><svg id="plot" hidden></svg><input id="sin" placeholder="Enviar texto para a placa e apertar Enter" aria-label="Enviar pela serial"></div></div>
+<div class="pane" id="pinsp" hidden></div>
+<div class="pane" id="pgui" hidden></div></aside>
+<style>
+dialog{border:0;border-radius:10px;background:var(--bg);color:var(--ink);padding:0;width:min(920px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto}
+dialog::backdrop{background:#000a}
+.dh{background:var(--y);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:1}.dh h2{font-size:24px}.dh button{background:none;border-color:#fff;color:#fff}
+.db{padding:18px 20px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0 28px}
+.two,.three{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:end}.three{grid-template-columns:1fr 1fr 1fr}
+#cur{width:100%;height:220px;display:block}#prev{height:120px;width:100%;background:var(--desk);border-radius:8px}
+#serr{color:var(--red);font-weight:600;min-height:24px;margin:4px 0}
+.hint{font-size:14px;color:var(--soft);margin:-6px 0 12px}
+.ic button{width:44px;height:44px;padding:8px}.ic svg{width:100%;height:100%;display:block}
+#dshare textarea{width:100%;height:170px;border:1.5px solid var(--line);border-radius:6px;background:var(--field);padding:10px;font:13px/18px "JetBrains Mono",monospace}
+@media(max-width:700px){.db{grid-template-columns:minmax(0,1fr)}}
+</style>
+<dialog id="dsen" aria-labelledby="dsh"><div class="dh"><h2 id="dsh">Criar sensor</h2><button data-close>Fechar</button></div><form class="db" id="fs"><div>
+<label class="f">Começar a partir de<select id="s_base"></select></label>
+<div class="two"><label class="f">Nome do sensor<input id="s_name" maxlength="28" required></label><label class="f">O que ele mede<input id="s_q" maxlength="28"></label></div>
+<div class="three"><label class="f">Mínimo<input id="s_min" type="number" step="any"></label><label class="f">Máximo<input id="s_max" type="number" step="any"></label><label class="f">Unidade<input id="s_unit" maxlength="8"></label></div>
+<label class="f">Tipo de saída<select id="s_out"><option value="analog">Analógica: gera uma tensão (V)</option><option value="dupla">Módulo com A0 e D0: tensão e limite de disparo</option><option value="resist">Resistiva: muda a resistência (Ω)</option><option value="digital">Digital: ligado (HIGH) ou desligado (LOW)</option><option value="pulse">Pulso: tempo no pino ECHO (µs)</option></select></label>
+<div id="s_cont"><label class="f">Curva de resposta<select id="s_mode"><option value="lin">Linear: informe os dois extremos</option><option value="formula">Fórmula: escreva em função de x</option></select></label>
+<div class="two" id="s_lin"><label class="f"><span id="l0">Saída no mínimo</span><input id="s_y0" type="number" step="any"></label><label class="f"><span id="l1">Saída no máximo</span><input id="s_y1" type="number" step="any"></label></div>
+<div id="s_for"><label class="f">Saída =<input id="s_fx" maxlength="120" spellcheck="false" autocapitalize="off" style="font-family:'JetBrains Mono',monospace"></label><p class="hint">x é a grandeza medida. Use ponto nos decimais e funções como pow(x, 2), sqrt(x), exp(x), log(x), sin(x). Ex.: 0.5 + 0.01 * x</p></div></div>
+<div class="two" id="s_dig"><label class="f">Limite de disparo<input id="s_thr" type="number" step="any"></label><label class="f">Quando passa do limite<select id="s_inv"><option value="0">Saída HIGH</option><option value="1">Saída LOW</option></select></label></div>
+<div class="two"><label class="f">Ruído (% da saída)<input id="s_noise" type="number" min="0" max="50" step="any"></label><label class="f">Tempo de resposta (s)<input id="s_tau" type="number" min="0" max="60" step="any"></label></div>
+<label class="f">Explicação para o aluno<input id="s_desc" maxlength="240"></label>
+</div><div><svg id="prev" aria-label="Aparência do sensor"></svg><div class="f" style="margin-top:12px">Símbolo<div class="sw ic" id="s_ic"></div></div><div class="f">Cor da placa<div class="sw" id="s_co"></div></div>
+<h3 style="font-size:18px">Curva do sensor</h3><svg id="cur"></svg><p id="serr" role="alert"></p>
+<div class="row"><button class="pri" id="s_ok">Salvar e pôr na bancada</button><button type="button" id="s_del">Excluir sensor</button></div></div></form></dialog>
+<dialog id="dshare" aria-labelledby="dhh"><div class="dh"><h2 id="dhh">Salvar ou abrir projeto</h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><p style="margin-top:0">Este texto contém o circuito, o programa e os sensores criados. Copie e guarde em um arquivo, ou envie à turma. Para abrir um projeto, cole o texto aqui e escolha “Abrir”. O navegador também guarda sozinho o último projeto neste aparelho.</p><textarea id="pj" spellcheck="false" aria-label="Texto do projeto"></textarea><p id="pjm" role="status" style="min-height:24px;margin:6px 0;font-weight:600"></p><div class="row"><button class="pri" id="pcopy">Copiar projeto</button><button id="popen">Abrir o texto colado</button><button id="pnew">Bancada vazia</button></div><label class="f">Ou abrir de um arquivo<input type="file" id="pfile" accept=".txt,.json"></label></div></dialog>
+
+<dialog id="per" style="max-width:440px"><form id="perf" style="padding:20px"><p id="perm" style="margin:0 0 12px;font-weight:600"></p><input id="peri" maxlength="24" aria-label="Resposta" autocomplete="off"><div class="row" style="margin-bottom:0"><button class="pri">Continuar</button><button type="button" data-close>Cancelar</button></div></form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/blockly.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/msg/pt-br.js"></script>
+<script src="compilador.js"></script>
+<script src="simulador.js"></script>
+<script src="microbit.js"></script>
+<script src="kit.js"></script>
+<script src="blocos.js"></script>
+<script src="app.js"></script>
+</body></html>
