@@ -398,3 +398,40 @@ function tudo(g) { circuito(); inspetor(); editor(); if (g) guarda(); }
 try { meus = (JSON.parse(localStorage.getItem('bancada-sensores')) || []).map(limpaDef).filter(Boolean); feitas = new Set(JSON.parse(localStorage.getItem('bancada-missoes')) || []); } catch { }
 try { P = limpaP(JSON.parse(localStorage.getItem('bancada-projeto'))); if (!P.comps.length) P = null; } catch { P = null; }
 P ||= monta('carro'); paleta(); guia(); tudo(); enquadra(); { let w = 0; const ro = new ResizeObserver(() => { const r = cv.getBoundingClientRect(); if (Math.abs(r.width - w) > 60) { w = r.width; enquadra(); } Blocos.ajusta(); if ($('icur') && sel?.c?.t === 'sen') curva($('icur'), defs(sel.c.p.def), +sel.c.p.x); }); ro.observe(cv); ro.observe($('side')); }
+
+// ---------- salvar imagem em PNG ----------
+{ let quer = 'c', arq = null, vez = 0, fontes;
+  const nomeArq = () => ({ c: 'bancada-circuito', b: 'bancada-blocos', cb: 'bancada-circuito-e-blocos' })[quer] + '.png';
+  const temBlocos = () => !!Blocos.ws && P.modo[familia()] === 'blocos' && Blocos.ws.getAllBlocks(false).length > 0;
+  const b64 = async u => { const f = new FileReader(), q = await (await fetch(u)).blob(); return new Promise((ok, ruim) => { f.onload = () => ok(f.result); f.onerror = ruim; f.readAsDataURL(q); }); };
+  const letras = () => fontes ??= (async () => { // embute a fonte, porque uma imagem não carrega arquivos de fora
+    try { const css = await (await fetch(document.querySelector('link[href*="fonts.googleapis"]').href)).text(), l = [...css.matchAll(/\/\* latin \*\/\s*(@font-face\s*{[^}]*})/g)].map(m => m[1]).filter(f => /family: '?Barlow'?;/.test(f) || /JetBrains/.test(f)); return (await Promise.all(l.map(async f => { const u = f.match(/url\(([^)]+)\)/)[1]; return f.replace(u, await b64(u)); }))).join(''); } catch { return ''; }
+  })();
+  const cores = t => { const d = document.createElement('i'); $('desk').append(d); const m = {}; const o = t.replace(/var\((--\w+)\)/g, (_, v) => m[v] ??= (d.style.color = `var(${v})`, getComputedStyle(d).color)); d.remove(); return o; };
+  const pinta = (svg, w, h) => new Promise((ok, ruim) => { const i = new Image(), u = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); i.onload = () => { ok({ i, w, h }); setTimeout(() => URL.revokeObjectURL(u), 5000); }; i.onerror = () => { URL.revokeObjectURL(u); ruim(Error('imagem')); }; i.src = u; });
+  const folha = (b, m) => { const x = b.x - m, y = b.y - m, w = b.width + 2 * m, h = b.height + 2 * m; return { x, y, w, h }; }, serial = n => new XMLSerializer().serializeToString(n);
+  async function doCircuito() {
+    circuito(); let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const k of ['gb', 'gc', 'gw']) { const q = $(k).getBBox(); if (!q.width && !q.height) continue; a = Math.min(a, q.x); b = Math.min(b, q.y); c = Math.max(c, q.x + q.width); d = Math.max(d, q.y + q.height); }
+    if (c < a) return null; const f = folha({ x: a, y: b, width: c - a, height: d - b }, 30), k = lim(2000 / Math.max(f.w, f.h), 1.5, 4), W = Math.round(f.w * k), H = Math.round(f.h * k), def = cv.querySelector('defs');
+    return pinta(cores(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="${f.x} ${f.y} ${f.w} ${f.h}" font-family="Barlow, 'Segoe UI', Arial, sans-serif"><style>${await letras()}</style>${serial(def)}<rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="var(--desk)"/><rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="url(#dots)"/>${['gb', 'gc', 'gw'].map(k => serial($(k))).join('')}</svg>`), W, H);
+  }
+  async function dosBlocos() {
+    Blockly.hideChaff?.(); Blockly.common?.getSelected?.()?.unselect?.(); const g = Blocos.ws.getCanvas(), f = folha(g.getBBox(), 24), k = lim(2000 / Math.max(f.w, f.h), 1.2, 3), W = Math.round(f.w * k), H = Math.round(f.h * k), n = g.cloneNode(true); n.removeAttribute('transform'); n.removeAttribute('style');
+    const css = [...document.querySelectorAll('style')].filter(e => /blockly/i.test(e.id) || /\.blockly/.test(e.textContent)).map(e => e.textContent).join('\n').replace(/@import[^;]+;/g, '').replace(/url\((?!["']?data:)[^)]*\)/g, 'none').replace(/]]>/g, '');
+    return pinta(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="${esc(Blocos.ws.getInjectionDiv().getAttribute('class'))}" width="${W}" height="${H}" viewBox="${f.x} ${f.y} ${f.w} ${f.h}"><style><![CDATA[${await letras()}${css}]]></style><rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="#fff"/><g class="blocklySvg"><g class="blocklyWorkspace">${serial(n)}</g></g></svg>`, W, H);
+  }
+  async function gera() {
+    const eu = ++vez; arq = null; $('fb').disabled = $('fc').disabled = true; $('fm').textContent = 'Preparando a imagem…'; for (const q of $('fq').children) q.setAttribute('aria-pressed', q.dataset.q === quer);
+    try {
+      const l = []; if (quer.includes('c')) { const q = await doCircuito(); if (q) l.push(q); } if (quer.includes('b') && temBlocos()) l.push(await dosBlocos()); if (eu !== vez) return;
+      if (!l.length) { $('fi').removeAttribute('src'); $('fm').textContent = 'Não há nada para salvar ainda.'; return; }
+      const alto = Math.max(...l.map(q => q.h)), W = l.reduce((s, q) => s + q.w, 0), e = Math.min(1, 7000 / Math.max(W, alto)), c = document.createElement('canvas'); c.width = Math.round(W * e); c.height = Math.round(alto * e); const x = c.getContext('2d'); let X = 0;
+      for (const q of l) { x.fillStyle = q === l[0] && quer.includes('c') ? cores('var(--desk)') : '#fff'; x.fillRect(X * e, 0, q.w * e + 1, c.height); x.drawImage(q.i, X * e, (alto - q.h) / 2 * e, q.w * e, q.h * e); X += q.w; }
+      const b = await new Promise(ok => c.toBlob(ok, 'image/png')); if (eu !== vez) return; if (!b) throw Error('png'); arq = b; if ($('fi').src) URL.revokeObjectURL($('fi').src); $('fi').src = URL.createObjectURL(b); $('fm').textContent = `${c.width} × ${c.height} pixels`; $('fb').disabled = $('fc').disabled = false;
+    } catch (e) { console.error(e); if (eu === vez) $('fm').textContent = 'Não consegui gerar a imagem neste navegador. Tente no Chrome ou no Edge.'; }
+  }
+  const abre = () => { if ($('dshare').open) $('dshare').close(); const t = temBlocos(); for (const q of $('fq').children) q.hidden = !t && q.dataset.q !== 'c'; if (!t) quer = 'c'; $('dfoto').showModal(); gera(); };
+  $('foto').onclick = $('pimg').onclick = abre; $('fq').onclick = e => { const q = e.target.dataset.q; if (q) { quer = q; gera(); } };
+  $('fb').onclick = () => { if (!arq) return; const a = document.createElement('a'); a.href = $('fi').src; a.download = nomeArq(); document.body.append(a); a.click(); a.remove(); $('fm').textContent = 'Imagem enviada para os downloads. Se ela não aparecer, clique com o botão direito na prévia e escolha “Salvar imagem”.'; };
+  $('fc').onclick = async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': arq })]); $('fm').textContent = 'Imagem copiada. Cole no Word, no Docs ou no WhatsApp com Ctrl+V.'; } catch { $('fm').textContent = 'O navegador não deixou copiar. Use “Baixar PNG”.'; } };
+}

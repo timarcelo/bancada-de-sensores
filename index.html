@@ -35,7 +35,8 @@ header .pri{background:#fff;color:#0d3f96;border-color:#fff;min-width:118px}head
 #pal{grid-area:pal;overflow:auto;border-right:1.5px solid var(--line);padding:12px}
 #pal h2{font-size:17px;margin:14px 0 6px}#pal h2:first-of-type{margin-top:12px}
 @keyframes fum{0%{opacity:0;transform:translateY(0) scale(.5)}20%{opacity:.6}100%{opacity:0;transform:translateY(-58px) scale(2)}}@keyframes clarao{0%{opacity:.95;transform:scale(.3)}100%{opacity:0;transform:scale(1.5)}}.fum{animation:fum 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}.clarao{animation:clarao .55s ease-out 1 both;transform-box:fill-box;transform-origin:center}
-#desk{color-scheme:light;color:var(--ink)}#dnovo{max-width:560px}#nvp{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin:0 0 16px}#nvp button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding:10px;min-height:128px}#nvp svg{width:100%;height:72px}
+#desk{color-scheme:light;color:var(--ink)}#dfoto{max-width:760px;width:calc(100% - 24px)}#fv{border:1.5px solid var(--line);border-radius:8px;background:#fff;height:min(48vh,420px);overflow:hidden}#fv img{width:100%;height:100%;display:block;object-fit:contain}#fv img:not([src]){visibility:hidden}#fq [aria-pressed=true]{background:var(--y);border-color:var(--y);color:#fff}
+#dnovo{max-width:560px}#nvp{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin:0 0 16px}#nvp button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding:10px;min-height:128px}#nvp svg{width:100%;height:72px}
 #pal .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #pal .g button{padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:13px;line-height:1.15;font-weight:500;height:86px;touch-action:manipulation}
 #pal svg{height:44px;width:100%;pointer-events:none}
@@ -62,7 +63,7 @@ main{grid-area:desk;position:relative;background:var(--desk);overflow:hidden}
 </style>
 <main id="desk"><svg id="cv" tabindex="0" role="application" aria-label="Bancada do circuito"><defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="var(--dot)"/></pattern></defs><g id="vp"><rect x="-5010" y="-5010" width="10000" height="10000" fill="url(#dots)"/><g id="gb"></g><g id="gc"></g><g id="gw"></g><g id="go"></g></g></svg>
 <div id="warn" aria-live="polite"></div>
-<div id="tools"><button id="zo" aria-label="Diminuir zoom">−</button><button id="zi" aria-label="Aumentar zoom">+</button><button id="fit">Enquadrar</button></div>
+<div id="tools"><button id="zo" aria-label="Diminuir zoom">−</button><button id="zi" aria-label="Aumentar zoom">+</button><button id="fit">Enquadrar</button><button id="foto">Salvar imagem</button></div>
 <div id="frente" hidden><h2>micro:bit</h2><div><svg id="telas" viewBox="-2 -9 138 116" aria-hidden="true"></svg><button data-k="logo" aria-label="Tocar no logo" style="left:39%;top:8%;width:20%;height:20%"></button><button data-k="A" aria-label="Botão A" style="left:5%;top:36%;width:19%;height:24%"></button><button data-k="B" aria-label="Botão B" style="left:74%;top:36%;width:19%;height:20%"></button><button data-k="AB" aria-label="Botões A e B juntos" style="left:72%;top:58%;width:24%;height:13%"></button></div></div>
 <div id="env" hidden><h2>Ambiente</h2><div id="envr"></div></div><div id="tip" hidden></div></main>
 <style>
@@ -132,16 +133,17 @@ dialog::backdrop{background:#000a}
 </div><div><svg id="prev" aria-label="Aparência do sensor"></svg><div class="f" style="margin-top:12px">Símbolo<div class="sw ic" id="s_ic"></div></div><div class="f">Cor da placa<div class="sw" id="s_co"></div></div>
 <h3 style="font-size:18px">Curva do sensor</h3><svg id="cur"></svg><p id="serr" role="alert"></p>
 <div class="row"><button class="pri" id="s_ok">Salvar e pôr na bancada</button><button type="button" id="s_del">Excluir sensor</button></div></div></form></dialog>
-<dialog id="dshare" aria-labelledby="dhh"><div class="dh"><h2 id="dhh">Salvar ou abrir projeto</h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><p style="margin-top:0">Este texto contém o circuito, o programa e os sensores criados. Copie e guarde em um arquivo, ou envie à turma. Para abrir um projeto, cole o texto aqui e escolha “Abrir”. O navegador também guarda sozinho o último projeto neste aparelho.</p><textarea id="pj" spellcheck="false" aria-label="Texto do projeto"></textarea><p id="pjm" role="status" style="min-height:24px;margin:6px 0;font-weight:600"></p><div class="row"><button class="pri" id="pcopy">Copiar projeto</button><button id="popen">Abrir o texto colado</button><button id="pnew">Novo projeto</button></div><label class="f">Ou abrir de um arquivo<input type="file" id="pfile" accept=".txt,.json"></label></div></dialog>
+<dialog id="dshare" aria-labelledby="dhh"><div class="dh"><h2 id="dhh">Salvar ou abrir projeto</h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><p style="margin-top:0">Este texto contém o circuito, o programa e os sensores criados. Copie e guarde em um arquivo, ou envie à turma. Para abrir um projeto, cole o texto aqui e escolha “Abrir”. O navegador também guarda sozinho o último projeto neste aparelho.</p><textarea id="pj" spellcheck="false" aria-label="Texto do projeto"></textarea><p id="pjm" role="status" style="min-height:24px;margin:6px 0;font-weight:600"></p><div class="row"><button class="pri" id="pcopy">Copiar projeto</button><button id="popen">Abrir o texto colado</button><button id="pnew">Novo projeto</button><button id="pimg">Salvar imagem</button></div><label class="f">Ou abrir de um arquivo<input type="file" id="pfile" accept=".txt,.json"></label></div></dialog>
 
+<dialog id="dfoto" aria-labelledby="dfh"><div class="dh"><h2 id="dfh">Salvar imagem (PNG)</h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><div class="row" id="fq" role="group" aria-label="O que salvar" style="margin-top:0"><button type="button" data-q="c">Circuito</button><button type="button" data-q="b">Blocos</button><button type="button" data-q="cb">Circuito e blocos</button></div><div id="fv"><img id="fi" alt="Prévia da imagem"></div><p id="fm" role="status" style="min-height:24px;margin:8px 0"></p><div class="row" style="margin-bottom:0"><button type="button" class="pri" id="fb">Baixar PNG</button><button type="button" id="fc">Copiar imagem</button></div></div></dialog>
 <dialog id="dnovo" aria-labelledby="dnh"><div class="dh"><h2 id="dnh">Novo projeto</h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><p style="margin-top:0">Com qual placa você quer começar?</p><div id="nvp"></div><p id="nvm" style="margin-bottom:0">O projeto que está aberto sai da bancada. Se ele for importante, salve antes. Se mudar de ideia, use o botão ↶ para trazê-lo de volta.<br><button id="nvs" type="button" style="margin-top:10px">Salvar o projeto atual</button></p></div></dialog>
 <dialog id="per" style="max-width:440px"><form id="perf" style="padding:20px"><p id="perm" style="margin:0 0 12px;font-weight:600"></p><input id="peri" maxlength="24" aria-label="Resposta" autocomplete="off"><div class="row" style="margin-bottom:0"><button class="pri">Continuar</button><button type="button" data-close>Cancelar</button></div></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/blockly.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/msg/pt-br.js"></script>
-<script src="compilador.js?v=2612311834"></script>
-<script src="simulador.js?v=2612311834"></script>
-<script src="microbit.js?v=2612311834"></script>
-<script src="kit.js?v=2612311834"></script>
-<script src="blocos.js?v=2612311834"></script>
-<script src="app.js?v=2612311834"></script>
+<script src="compilador.js?v=2612311844"></script>
+<script src="simulador.js?v=2612311844"></script>
+<script src="microbit.js?v=2612311844"></script>
+<script src="kit.js?v=2612311844"></script>
+<script src="blocos.js?v=2612311844"></script>
+<script src="app.js?v=2612311844"></script>
 </body></html>
