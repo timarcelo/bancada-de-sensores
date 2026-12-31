@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<title>Bancada de sensores</title>
+<title>Simulador de Projetos de Robótica</title>
 <meta name="claude:search" content="Simulador de circuitos em português para sala de aula: a pessoa arrasta componentes para a bancada, liga fios, escreve código Arduino ou MakeCode e simula. Tem protoboard, LEDs, multímetro, LCD, monitor serial, missões e um criador de sensores próprios com curva de resposta. Aceita Arduino Uno e micro:bit com Robotbit V2. Visual em tons de azul. Parecido com Tinkercad Circuits e Cirkit Designer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -23,11 +23,11 @@ input[type=range]{width:100%;accent-color:#2f7bff;height:28px;margin:0}
 </style></head><body>
 <style>
 header{grid-area:top;background:var(--y);color:#fff;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px}
-header h1{font-size:26px;margin-right:auto}
+header h1{font-size:clamp(20px,1.75vw,26px);margin-right:auto}
 header button,header select:not([type]){background:#0d3f96;border-color:#7fb0ff;color:#fff;width:auto}header button:hover{border-color:#fff}
 header .pri{background:#fff;color:#0d3f96;border-color:#fff;min-width:118px}header .pri.on{background:#c8201c;border-color:#fff;color:#fff}
 </style>
-<header><h1>Bancada de sensores</h1>
+<header><h1>Simulador de Projetos de Robótica</h1>
 <button id="novo">Novo projeto</button><select id="ex" aria-label="Abrir um exemplo"></select>
 <button id="undo" aria-label="Desfazer" title="Desfazer no circuito (Ctrl+Z)">↶</button><button id="redo" aria-label="Refazer" title="Refazer no circuito (Ctrl+Y)">↷</button>
 <button id="share">Salvar / abrir</button><button id="run" class="pri">Simular</button></header>
@@ -140,10 +140,10 @@ dialog::backdrop{background:#000a}
 <dialog id="per" style="max-width:440px"><form id="perf" style="padding:20px"><p id="perm" style="margin:0 0 12px;font-weight:600"></p><input id="peri" maxlength="24" aria-label="Resposta" autocomplete="off"><div class="row" style="margin-bottom:0"><button class="pri">Continuar</button><button type="button" data-close>Cancelar</button></div></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/blockly.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/msg/pt-br.js"></script>
-<script src="compilador.js?v=2612311844"></script>
-<script src="simulador.js?v=2612311844"></script>
-<script src="microbit.js?v=2612311844"></script>
-<script src="kit.js?v=2612311844"></script>
-<script src="blocos.js?v=2612311844"></script>
-<script src="app.js?v=2612311844"></script>
+<script src="compilador.js?v=2612311847"></script>
+<script src="simulador.js?v=2612311847"></script>
+<script src="microbit.js?v=2612311847"></script>
+<script src="kit.js?v=2612311847"></script>
+<script src="blocos.js?v=2612311847"></script>
+<script src="app.js?v=2612311847"></script>
 </body></html>
