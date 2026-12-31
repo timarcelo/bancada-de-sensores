@@ -3,15 +3,15 @@
 'use strict';
 class ErroC extends Error { constructor(m, line) { super(m); this.line = line; } }
 
-const TIPOS = { int: 'int', short: 'int', word: 'uint', long: 'long', float: 'float', double: 'float', bool: 'bool', boolean: 'bool', char: 'char', byte: 'byte', uint8_t: 'byte', int8_t: 'char', int16_t: 'int', uint16_t: 'uint', int32_t: 'long', uint32_t: 'ulong', size_t: 'uint', String: 'String', void: 'void', Servo: 'Servo', LiquidCrystal_I2C: 'LCD', LiquidCrystal: 'LCD4', DHT: 'DHT', RTC_DS3231: 'RTC', DateTime: 'DateTime', Keypad: 'Keypad', MFRC522: 'RC522', Adafruit_PN532: 'PN532', HX711: 'HX' };
-const OBJ = new Set(['Servo', 'LCD', 'LCD4', 'DHT', 'RTC', 'Keypad', 'RC522', 'PN532', 'HX']); // objetos de biblioteca, criados por R.new…
+const TIPOS = { int: 'int', short: 'int', word: 'uint', long: 'long', float: 'float', double: 'float', bool: 'bool', boolean: 'bool', char: 'char', byte: 'byte', uint8_t: 'byte', int8_t: 'char', int16_t: 'int', uint16_t: 'uint', int32_t: 'long', uint32_t: 'ulong', size_t: 'uint', String: 'String', void: 'void', Servo: 'Servo', LiquidCrystal_I2C: 'LCD', LiquidCrystal: 'LCD4', DHT: 'DHT', RTC_DS3231: 'RTC', DateTime: 'DateTime', Keypad: 'Keypad', MFRC522: 'RC522', Adafruit_PN532: 'PN532', HX711: 'HX', OneWire: 'OW', DallasTemperature: 'DT', Adafruit_BMP280: 'BMP' };
+const OBJ = new Set(['Servo', 'LCD', 'LCD4', 'DHT', 'RTC', 'Keypad', 'RC522', 'PN532', 'HX', 'OW', 'DT', 'BMP']); // objetos de biblioteca, criados por R.new…
 const CONV = { int: 'I16', uint: 'U16', long: 'I32', ulong: 'U32', byte: 'U8', char: 'I8', bool: 'B1', float: 'F' };
 const POSTO = { bool: 0, char: 0, byte: 0, int: 0, uint: 1, long: 2, ulong: 3, float: 4 };
 const PROMO = ['int', 'uint', 'long', 'ulong', 'float'];
 const ehNum = t => t in POSTO;
 const conv = (t, js) => CONV[t] ? `${CONV[t]}(${js})` : js;
 
-const CONSTS = { HIGH: 1, LOW: 0, INPUT: 0, OUTPUT: 1, INPUT_PULLUP: 2, LED_BUILTIN: 13, true: 1, false: 0, A0: 14, A1: 15, A2: 16, A3: 17, A4: 18, A5: 19, DEC: 10, HEX: 16, BIN: 2, OCT: 8, DHT11: 11, DHT22: 22, NO_KEY: 0, PN532_MIFARE_ISO14443A: 0 };
+const CONSTS = { HIGH: 1, LOW: 0, INPUT: 0, OUTPUT: 1, INPUT_PULLUP: 2, LED_BUILTIN: 13, true: 1, false: 0, A0: 14, A1: 15, A2: 16, A3: 17, A4: 18, A5: 19, DEC: 10, HEX: 16, BIN: 2, OCT: 8, DHT11: 11, DHT22: 22, NO_KEY: 0, PN532_MIFARE_ISO14443A: 0, ENABLE_LED_FEEDBACK: 1, DISABLE_LED_FEEDBACK: 0, IRDATA_FLAGS_IS_REPEAT: 1 };
 // nome: [retorno, mín. args, máx. args, código]. Retorno '*' = maior tipo dos argumentos.
 const FUNCS = {
   pinMode: ['void', 2, 2, 'R.pinMode'], digitalWrite: ['void', 2, 2, 'R.dw'], digitalRead: ['int', 1, 1, 'R.dr'],
@@ -34,6 +34,8 @@ const METODOS = {
   RC522: { PCD_Init: 'void', PICC_IsNewCardPresent: '*bool', PICC_ReadCardSerial: 'bool', PICC_HaltA: 'void', PCD_StopCrypto1: 'void' }, // * = gasta tempo de simulação
   PN532: { begin: 'void', SAMConfig: 'bool', getFirmwareVersion: 'ulong', readPassiveTargetID: '*bool' },
   Keypad: { getKey: 'char' },
+  IR: { begin: 'void', decode: 'bool', resume: 'void' }, OW: {}, DT: { begin: 'void', requestTemperatures: '*void', getTempCByIndex: 'float', getTempFByIndex: 'float', getDeviceCount: 'int', setResolution: 'void' },
+  BMP: { begin: 'bool', readTemperature: 'float', readPressure: 'float', readAltitude: 'float' },
   HX: { begin: 'void', is_ready: 'bool', wait_ready: '*void', read: '*long', read_average: '*long', get_value: '*float', get_units: '*float', tare: '*void', set_scale: 'void', get_scale: 'float', set_offset: 'void', get_offset: 'long', power_down: 'void', power_up: 'void' },
   RTC: { begin: 'bool', lostPower: 'bool', adjust: 'void', now: 'DateTime' },
   DateTime: { year: 'int', month: 'int', day: 'int', hour: 'int', minute: 'int', second: 'int', dayOfTheWeek: 'int' },
@@ -270,7 +272,7 @@ class Parser {
     const p = this.p;
     if (this.eat('++') || this.eat('--')) { const e = this.un(); if (!e.lv || e.const) this.fail(`“${p.v}” precisa de uma variável.`, p); return { js: `(${e.js}=${conv(e.type, `${e.js}${p.v[0]}1`)})`, type: e.type }; }
     if (this.eat('-')) { const e = this.un(); this.num(e, p); const t = PROMO[POSTO[e.type]]; return { js: conv(t, `-(${e.js})`), type: t }; }
-    if (this.eat('&')) { const e = this.un(); if (!e.lv) this.fail('“&” precisa de uma variável.', p); return { js: `{set:q=>{${e.js}=q}}`, type: 'ref' }; }
+    if (this.eat('&')) { const e = this.un(); if (!e.lv) this.fail('“&” precisa de uma variável.', p); return { js: `{get:()=>${e.js},set:q=>{${e.js}=q}}`, type: 'ref' }; }
     if (this.eat('+')) return this.un();
     if (this.eat('!')) { const e = this.un(); this.num(e, p); return { js: `B1(!${e.js})`, type: 'bool' }; }
     if (this.eat('~')) { const e = this.un(), t = PROMO[POSTO[e.type]]; return { js: conv(t, `~${e.js}`), type: t }; }
@@ -296,6 +298,7 @@ class Parser {
       } else if (this.eat('.')) {
         const m = this.id();
         if (e.type === 'RC522' && m === 'uid') { this.need('.'); const q = this.id(); if (q === 'size') e = { js: `${e.js}.tam()`, type: 'byte' }; else if (q === 'uidByte') e = { js: `${e.js}.uid`, type: 'byte[]' }; else this.fail(`“uid.${q}” não funciona neste simulador.`, p); continue; }
+        if (e.type === 'IR' && m === 'decodedIRData') { this.need('.'); const q = this.id(); if (!['command', 'flags', 'address'].includes(q)) this.fail(`“decodedIRData.${q}” não funciona neste simulador.`, p); e = { js: `${e.js}.dado.${q}`, type: 'uint' }; continue; }
         const ms = Object.hasOwn(METODOS, e.type) ? METODOS[e.type] : {};
         if (!Object.hasOwn(ms, m)) this.fail(`${e.type === 'Serial' ? 'Serial' : this.nome(e.type)} não tem “.${m}()” neste simulador.`, p);
         this.need('('); const a = this.args();
@@ -348,6 +351,7 @@ class Parser {
         this.fail(`Não conheço a função “${p.v}”.${c ? ` Você quis dizer “${c}”?` : ''}`, p);
       }
       if (!this.formula && (p.v === 'SPI' || p.v === 'Wire')) return { js: 'R.barra', type: p.v };
+      if (!this.formula && p.v === 'IrReceiver') return { js: 'R.IR', type: 'IR' };
       if (!this.formula && p.v === 'Serial') return { js: 'R.Serial', type: 'Serial' };
       if (!this.formula && Object.hasOwn(CONSTS, p.v)) return { js: String(CONSTS[p.v]), type: p.v === 'true' || p.v === 'false' ? 'bool' : 'int' };
       if (p.v === '__DATE__' || p.v === '__TIME__') return { js: '""', type: 'String' };

@@ -28,12 +28,13 @@ header button,header select:not([type]){background:#0d3f96;border-color:#7fb0ff;
 header .pri{background:#fff;color:#0d3f96;border-color:#fff;min-width:118px}header .pri.on{background:#c8201c;border-color:#fff;color:#fff}
 </style>
 <header><h1>Bancada de sensores</h1>
-<select id="ex" aria-label="Abrir um exemplo"></select>
+<button id="novo">Novo projeto</button><select id="ex" aria-label="Abrir um exemplo"></select>
 <button id="undo" aria-label="Desfazer" title="Desfazer no circuito (Ctrl+Z)">↶</button><button id="redo" aria-label="Refazer" title="Refazer no circuito (Ctrl+Y)">↷</button>
 <button id="share">Salvar / abrir</button><button id="run" class="pri">Simular</button></header>
 <style>
 #pal{grid-area:pal;overflow:auto;border-right:1.5px solid var(--line);padding:12px}
 #pal h2{font-size:17px;margin:14px 0 6px}#pal h2:first-of-type{margin-top:12px}
+#dnovo{max-width:560px}#nvp{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin:0 0 16px}#nvp button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding:10px;min-height:128px}#nvp svg{width:100%;height:72px}
 #pal .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #pal .g button{padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:13px;line-height:1.15;font-weight:500;height:86px;touch-action:manipulation}
 #pal svg{height:44px;width:100%;pointer-events:none}
@@ -96,7 +97,7 @@ body.full #side{position:fixed;inset:0;z-index:30;background:var(--bg)}
 #side{border-left:0;border-top:1.5px solid var(--line)}
 #pal{border-right:0;border-bottom:1.5px solid var(--line);display:flex;gap:6px;align-items:center;padding:6px 10px;overflow-x:auto}#pal h2,#pal p{display:none}#pal .g{display:contents}#pal .g button{flex:0 0 84px;height:70px;font-size:13px}#pal svg{height:30px}#new{flex:0 0 104px;height:70px}#busca{flex:0 0 130px;margin:0}header h1{font-size:21px}#warn{right:10px;top:58px}
 #ser{flex-basis:44%}}
-@media(max-width:600px){header h1{width:100%}header{gap:6px;padding:8px 10px}header button{padding:4px 10px}#ex{flex:1}header .pri{min-width:90px}#env .r{grid-template-columns:86px minmax(0,1fr) 78px;gap:8px}.ct #env .r{grid-template-columns:minmax(0,1fr) auto;gap:0 8px}.ct #env input{grid-column:1/-1;grid-row:2}#tools button{min-height:44px}}
+@media(max-width:600px){header h1{width:100%}header{gap:6px;padding:8px 10px}header button{padding:4px 10px}#ex{flex:1 1 170px;min-width:170px}header .pri{min-width:90px}#env .r{grid-template-columns:86px minmax(0,1fr) 78px;gap:8px}.ct #env .r{grid-template-columns:minmax(0,1fr) auto;gap:0 8px}.ct #env input{grid-column:1/-1;grid-row:2}#tools button{min-height:44px}}
 </style>
 <aside id="side"><div id="tabs" role="tablist"><button role="tab" data-t="pcode" aria-selected="true">Código</button><button role="tab" data-t="pinsp" aria-selected="false">Componente</button><button role="tab" data-t="pgui" aria-selected="false">Missões</button></div>
 <div class="pane" id="pcode"><div id="modo"><button id="mbl" aria-pressed="true">Blocos</button><button id="mtx" aria-pressed="false">Texto</button><span id="lang"></span><button id="amp">Ampliar</button></div><div id="bl"></div><div id="ed"><div id="ln">1</div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código do programa"></textarea></div><div id="err" role="alert" hidden></div>
@@ -130,8 +131,9 @@ dialog::backdrop{background:#000a}
 </div><div><svg id="prev" aria-label="Aparência do sensor"></svg><div class="f" style="margin-top:12px">Símbolo<div class="sw ic" id="s_ic"></div></div><div class="f">Cor da placa<div class="sw" id="s_co"></div></div>
 <h3 style="font-size:18px">Curva do sensor</h3><svg id="cur"></svg><p id="serr" role="alert"></p>
 <div class="row"><button class="pri" id="s_ok">Salvar e pôr na bancada</button><button type="button" id="s_del">Excluir sensor</button></div></div></form></dialog>
-<dialog id="dshare" aria-labelledby="dhh"><div class="dh"><h2 id="dhh">Salvar ou abrir projeto</h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><p style="margin-top:0">Este texto contém o circuito, o programa e os sensores criados. Copie e guarde em um arquivo, ou envie à turma. Para abrir um projeto, cole o texto aqui e escolha “Abrir”. O navegador também guarda sozinho o último projeto neste aparelho.</p><textarea id="pj" spellcheck="false" aria-label="Texto do projeto"></textarea><p id="pjm" role="status" style="min-height:24px;margin:6px 0;font-weight:600"></p><div class="row"><button class="pri" id="pcopy">Copiar projeto</button><button id="popen">Abrir o texto colado</button><button id="pnew">Bancada vazia</button></div><label class="f">Ou abrir de um arquivo<input type="file" id="pfile" accept=".txt,.json"></label></div></dialog>
+<dialog id="dshare" aria-labelledby="dhh"><div class="dh"><h2 id="dhh">Salvar ou abrir projeto</h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><p style="margin-top:0">Este texto contém o circuito, o programa e os sensores criados. Copie e guarde em um arquivo, ou envie à turma. Para abrir um projeto, cole o texto aqui e escolha “Abrir”. O navegador também guarda sozinho o último projeto neste aparelho.</p><textarea id="pj" spellcheck="false" aria-label="Texto do projeto"></textarea><p id="pjm" role="status" style="min-height:24px;margin:6px 0;font-weight:600"></p><div class="row"><button class="pri" id="pcopy">Copiar projeto</button><button id="popen">Abrir o texto colado</button><button id="pnew">Novo projeto</button></div><label class="f">Ou abrir de um arquivo<input type="file" id="pfile" accept=".txt,.json"></label></div></dialog>
 
+<dialog id="dnovo" aria-labelledby="dnh"><div class="dh"><h2 id="dnh">Novo projeto</h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><p style="margin-top:0">Com qual placa você quer começar?</p><div id="nvp"></div><p id="nvm" style="margin-bottom:0">O projeto que está aberto sai da bancada. Se ele for importante, salve antes. Se mudar de ideia, use o botão ↶ para trazê-lo de volta.<br><button id="nvs" type="button" style="margin-top:10px">Salvar o projeto atual</button></p></div></dialog>
 <dialog id="per" style="max-width:440px"><form id="perf" style="padding:20px"><p id="perm" style="margin:0 0 12px;font-weight:600"></p><input id="peri" maxlength="24" aria-label="Resposta" autocomplete="off"><div class="row" style="margin-bottom:0"><button class="pri">Continuar</button><button type="button" data-close>Cancelar</button></div></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/blockly.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/msg/pt-br.js"></script>
