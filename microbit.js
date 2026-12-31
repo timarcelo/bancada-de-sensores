@@ -224,18 +224,21 @@ Object.assign(Sim.prototype, {
 });
 
 // ---- desenho das placas ----
-const rostoMB = (L, x, y) => {
-  const m = L?.mx; let s = `<g transform="translate(${x} ${y})"><rect width="130" height="100" rx="12" fill="#14181f"/><path d="M0 72h130v16a12 12 0 01-12 12H12a12 12 0 01-12-12z" fill="#0b0e13"/><ellipse cx="65" cy="11" rx="11" ry="6" fill="${L?.bt.logo ? '#7db4ff' : '#d9b45b'}"/><ellipse cx="65" cy="11" rx="6" ry="2.6" fill="#14181f"/>`;
-  for (let i = 0; i < 25; i++) { const b = m ? m[i] / 255 * (L.br / 255) : 0, X = 45 + i % 5 * 10, Y = 26 + (i / 5 | 0) * 10; s += `<rect x="${X - 1.7}" y="${Y - 3.4}" width="3.4" height="6.8" rx="1" fill="${b > .02 ? '#ff3b30' : '#3a414d'}" opacity="${b > .02 ? .35 + .65 * b : 1}"/>${b > .3 ? `<circle cx="${X}" cy="${Y}" r="5" fill="#ff3b30" opacity="${.25 * b}"/>` : ''}`; }
-  for (const [k, X] of [['A', 17], ['B', 113]]) s += `<rect x="${X - 10}" y="36" width="20" height="20" rx="3" fill="#8b95a5"/><circle cx="${X}" cy="46" r="7" fill="${L?.bt[k] ? '#2f7bff' : '#0b0e13'}"/><text x="${X}" y="32" font-size="9" fill="#fff" text-anchor="middle">${k}</text>`;
-  return s + `<rect x="99" y="60" width="28" height="11" rx="3" fill="#2a3240"/><text x="113" y="68.500" font-size="8" fill="#fff" text-anchor="middle">A+B</text></g>`;
+const rostoMB = (L, x, y, e = 1) => { // frente da micro:bit V2, 150 × 121: botões, 25 LEDs, logo de toque e conector dourado
+  const m = L?.mx, ouro = L?.bt.logo ? '#7db4ff' : '#e0bd66', dentes = Array.from({ length: 41 }, (_, i) => 3 + i * 3.6).filter(a => a < 147 && ![15, 45, 75, 105, 135].some(p => Math.abs(a - p) < 11.5));
+  let s = `<g transform="translate(${x} ${y}) scale(${e})"><path d="M0 14a14 14 0 0114 -14H136a14 14 0 0114 14V117a4 4 0 01-4 4H4a4 4 0 01-4 -4z" fill="#171b22"/><path d="M14 .8H136a13.200 13.200 0 0113.200 13.200" fill="none" stroke="#3d4757" stroke-width="1.600"/><path d="M0 26V14a14 14 0 0114 -14H26z" fill="#2f7bff"/><path d="M0 34v-5L29 0h5z" fill="#8fc0ff"/><path d="M150 26V14a14 14 0 00-14 -14H124z" fill="#2f7bff"/><path d="M150 34v-5L121 0h-5z" fill="#8fc0ff"/><rect y="101" width="150" height="20" rx="4" fill="#0c0f14"/>
+<path d="${dentes.map(a => `M${a.toFixed(1)} 104V121`).join('')}" stroke="#cfa648" stroke-width="2.100"/>${[['0', 15], ['1', 45], ['2', 75], ['3V', 105], ['GND', 135]].map(([t, a]) => `<path d="M${a - 9.500} 121V107a9.500 9.500 0 0119 0V121z" fill="#e0bd66"/><path d="M${a - 7.500} 119V107a7.500 7.500 0 014 -6.600" fill="none" stroke="#f6e3a8" stroke-width="1.600"/><circle cx="${a}" cy="110" r="5.200" fill="var(--desk)" stroke="#9a7726" stroke-width="1.200"/><text x="${a}" y="95" font-size="${t === 'GND' ? 8.5 : 10}" font-weight="600" fill="#fff" text-anchor="middle">${t}</text>`).join('')}
+<ellipse cx="75" cy="13" rx="11" ry="6.500" fill="none" stroke="${ouro}" stroke-width="4"/>`;
+  for (let i = 0; i < 25; i++) { const b = m ? m[i] / 255 * (L.br / 255) : 0, X = 53 + i % 5 * 11, Y = 31 + (i / 5 | 0) * 11; s += `${b > .1 ? `<circle cx="${X}" cy="${Y}" r="7.500" fill="#ff3b30" opacity="${(.3 * b).toFixed(2)}"/>` : ''}<rect x="${X - 2.300}" y="${Y - 3.800}" width="4.600" height="7.600" rx="1.200" fill="${b > .02 ? '#ff4438' : '#4a5361'}" opacity="${b > .02 ? (.4 + .6 * b).toFixed(2) : .8}"/>${b > .5 ? `<rect x="${X - 1}" y="${Y - 2.400}" width="2" height="4.800" rx="1" fill="#ffc9c2"/>` : ''}`; }
+  for (const [k, X] of [['A', 20], ['B', 130]]) s += `<text x="${X}" y="37" font-size="10.500" font-weight="700" fill="#fff" text-anchor="middle">${k}</text><rect x="${X - 11.500}" y="41.500" width="23" height="23" rx="3" fill="#aeb6c1"/><path d="M${X - 11.500} 58.500h23v3a3 3 0 01-3 3h-17a3 3 0 01-3 -3z" fill="#7e8896"/>${[-8.5, 8.5].map(a => [-8.5, 8.5].map(b => `<circle cx="${X + a}" cy="${53 + b}" r="1.300" fill="#5b6472"/>`).join('')).join('')}<circle cx="${X}" cy="53" r="8" fill="${L?.bt[k] ? '#2f7bff' : '#12151b'}"/><path d="M${X - 5} 50a6 6 0 014 -3.500" fill="none" stroke="#fff" stroke-width="1.400" stroke-linecap="round" opacity=".45"/>`;
+  return s + `<rect x="114" y="68.500" width="32" height="13" rx="6.500" fill="${L?.bt.AB ? '#2f7bff' : '#2c3543'}"/><text x="130" y="78" font-size="8.500" font-weight="600" fill="#fff" text-anchor="middle">A+B</text></g>`;
 };
-const quente = (x, y, e = 1) => [['A', 17, 46, 11], ['B', 113, 46, 11], ['AB', 113, 65, 8], ['logo', 65, 11, 11]].map(([k, a, b, r]) => ({ k, x: x + a * e, y: y + b * e, r: r * e }));
+const quente = (x, y, e = 1) => [['A', 20, 53, 13], ['B', 130, 53, 13], ['AB', 130, 75, 9], ['logo', 75, 13, 12]].map(([k, a, b, r]) => ({ k, x: x + a * e, y: y + b * e, r: r * e }));
 const AMB = () => ({ t: 24, l: 120, x: 0, y: 0, s: 40, b: 0 });
 T.micro = {
-  n: 'micro:bit', w: 150, h: 130, solo: true, mb: true, p: {}, box: [0, 0, 150, 120], hot: quente(10, 5),
-  pins: () => ['P0', 'P1', 'P2', '3V', 'GND.1'].map((n, i) => ({ n, x: 15 + i * 30, y: 120 })).map(p => ({ ...p, x: Math.round(p.x / 10 - .1) * 10 })),
-  draw(c, L) { return rostoMB(L, 10, 5) + `<path d="M10 90h130v18a12 12 0 01-12 12H22a12 12 0 01-12-12z" fill="#0b0e13"/>` + this.pins().map(p => `<rect x="${p.x - 9}" y="101" width="18" height="24" rx="3" fill="#d9b45b"/><circle cx="${p.x}" cy="120" r="4" fill="#fff" stroke="#8a6b22"/><text x="${p.x}" y="98" font-size="9" fill="#fff" text-anchor="middle">${p.n.split('.')[0]}</text>`).join(''); }
+  n: 'micro:bit', w: 160, h: 130, solo: true, mb: true, p: {}, box: [5, 0, 150, 121], hot: quente(5, 0),
+  pins: () => ['P0', 'P1', 'P2', '3V', 'GND.1'].map((n, i) => ({ n, x: 20 + i * 30, y: 110 })),
+  draw: (c, L) => rostoMB(L, 5, 0)
 };
 const IOP = [0, 1, 2, 8, 12, 13, 14, 15];
 T.rbit = { // disposição conferida na foto da placa: M1 à esquerda, P0 a P15, 5V/GND, S1 a S8, I2C, M2 à direita, LEDs 0 a 3 embaixo
@@ -272,4 +275,4 @@ ${this.emPe(L)}<path d="M96 290H424V311H96Z" fill="#16181d"/><path d="M96 290H42
   st(s, c, n) { if (c.p.jb) s.R(n[this.pins().findIndex(q => q.n === 'P0')], 0, 5000); }
 };
 // ---- tela ao lado: a frente da micro:bit encaixada na Robotbit ----
-const telaMB = L => `<rect x="3" y="-3" width="130" height="100" rx="12" fill="#66728a"/><rect x="54" y="-7" width="22" height="8" rx="1.500" fill="#c3c8ce"/>${rostoMB(L, 0, 0)}${[12, 38, 65, 92, 118].map(x => `<circle cx="${x}" cy="86" r="6" fill="#d9b45b"/><circle cx="${x}" cy="86" r="3.600" fill="#e3edfc"/>`).join('')}`;
+const telaMB = L => `<rect x="3" y="-3" width="130" height="104" rx="12" fill="#66728a"/><rect x="54" y="-7" width="22" height="8" rx="1.500" fill="#c3c8ce"/>${rostoMB(L, 0, 0, 130 / 150)}`;
