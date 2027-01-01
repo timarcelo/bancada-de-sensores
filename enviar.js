@@ -16,7 +16,7 @@ const projetoMB = (codigo, nome, sem = 'mbdal') => {
 const Fabrica = {
   log: () => { },
   // com erro no texto, o MakeCode entrega um programa vazio sem avisar: comparo com um que tem erro de propósito
-  async confere(projeto) { const h = await this.hex(projeto), r = await this.hex({ text: { ...projeto.text, 'main.ts': projeto.text['main.ts'] + '\nbasic.naoExiste()\n' } }); if (h === r) throw Object.assign(Error('codigo'), { erros: [] }); return h; },
+  async confere(projeto) { const h = await this.hex(projeto), r = await this.hex({ text: { ...projeto.text, 'main.ts': projeto.text['main.ts'] + '\nbasic.naoExiste()\n' } }); const a = h.split('\n'), b = r.split('\n'); this.muda = a.length === b.length ? a.reduce((s, l, i) => s + (l !== b[i]), 0) : 1e4; if (this.muda < 1) throw Error('codigo'); return h; },
   hex(projeto, ms = 120000) {
     return new Promise((ok, ko) => {
       const f = document.createElement('iframe'); f.src = MKC + '/?controller=2&lang=pt-BR&nocookiebanner=1#editor'; f.title = 'MakeCode'; f.tabIndex = -1; f.inert = true; f.setAttribute('aria-hidden', 'true');
