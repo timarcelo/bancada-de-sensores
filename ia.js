@@ -26,6 +26,7 @@ const IA = {
   async liga_(us) { // liga a câmera e carrega só os modelos pedidos
     const vez = this.vez = {}; this.usa = new Set(us); this.v = {}; const ok = () => this.vez === vez;
     if (!navigator.mediaDevices?.getUserMedia) throw Error('Este navegador não deixa usar a câmera. Abra o simulador no Chrome ou no Edge.');
+    if (us.length && !(this.gl ??= !!document.createElement('canvas').getContext('webgl2'))) throw Error('Este computador está com a aceleração gráfica (WebGL) desligada, e a inteligência artificial precisa dela. Ligue nas configurações do navegador, em Sistema.');
     if (!this.cam) {
       this.diz('Permita o uso da câmera no aviso do navegador.'); let id = ''; try { id = localStorage.getItem('bancada-camera') || ''; } catch { } const q = { width: { ideal: 640 }, height: { ideal: 480 } }, pede = x => navigator.mediaDevices.getUserMedia({ video: x }); let s;
       try { s = await pede(id ? { ...q, deviceId: { exact: id } } : { ...q, facingMode: 'user' }); } catch (e) { if (id && e.name !== 'NotAllowedError') s = await pede(q); else throw e; }
