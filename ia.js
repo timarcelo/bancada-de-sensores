@@ -35,8 +35,8 @@ const IA = {
     this.diz(''); this.olha(vez);
   },
   async cria(k, del) {
-    this.mod ??= await import(IAV + '/vision_bundle.mjs').catch(() => { throw Error('modelo'); }); this.arqs ??= await this.mod.FilesetResolver.forVisionTasks(IAV + '/wasm').catch(() => { throw Error('modelo'); }); const [cl, mo, op] = IAMOD[k], faz = d => this.mod[cl].createFromOptions(this.arqs, { baseOptions: { modelAssetPath: IAM + mo, delegate: d }, runningMode: 'VIDEO', ...op });
-    try { this.tar[k] = await faz(del); } catch (e) { if (del === 'CPU') throw Error('modelo'); this.semGPU = true; try { this.tar[k] = await faz('CPU'); } catch { throw Error('modelo'); } }
+    this.mod ??= await import(IAV + '/vision_bundle.mjs').catch(e => { this.err = 'baixar: ' + e; throw Error('modelo'); }); this.arqs ??= await this.mod.FilesetResolver.forVisionTasks(IAV + '/wasm').catch(e => { this.err = 'baixar: ' + e; throw Error('modelo'); }); const [cl, mo, op] = IAMOD[k], faz = d => this.mod[cl].createFromOptions(this.arqs, { baseOptions: { modelAssetPath: IAM + mo, delegate: d }, runningMode: 'VIDEO', ...op });
+    try { this.tar[k] = await faz(del); } catch (e) { this.err = (this.err || '') + ' | ' + del + ': ' + (e?.message || e); console.error(e); if (del === 'CPU') throw Error('modelo'); this.semGPU = true; try { this.tar[k] = await faz('CPU'); } catch (x) { this.err += ' | CPU: ' + (x?.message || x); throw Error('modelo'); } }
   },
   desliga() { this.vez = null; clearTimeout(this.tm); this.cam?.srcObject?.getTracks().forEach(t => t.stop()); this.cam = null; this.v = {}; this.usa = new Set(); this.diz(''); },
   explica(e) {
