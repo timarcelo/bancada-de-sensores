@@ -14,26 +14,27 @@ const projetoMB = (codigo, nome, sem = 'mbdal') => {
 };
 // compila um projeto do MakeCode e devolve o arquivo .hex
 const Fabrica = {
-  log: () => { }, espera: 1500,
+  log: () => { },
+  // com erro no texto, o MakeCode entrega um programa vazio sem avisar: comparo com um que tem erro de propósito
+  async confere(projeto) { const h = await this.hex(projeto), r = await this.hex({ text: { ...projeto.text, 'main.ts': projeto.text['main.ts'] + '\nbasic.naoExiste()\n' } }); if (h === r) throw Object.assign(Error('codigo'), { erros: [] }); return h; },
   hex(projeto, ms = 120000) {
     return new Promise((ok, ko) => {
       const f = document.createElement('iframe'); f.src = MKC + '/?controller=2&lang=pt-BR&nocookiebanner=1#editor'; f.title = 'MakeCode'; f.tabIndex = -1; f.inert = true; f.setAttribute('aria-hidden', 'true');
       f.style.cssText = 'position:fixed;left:0;top:0;width:1000px;height:700px;border:0;opacity:0;pointer-events:none;z-index:-1'; // precisa ficar na tela, senão o navegador o deixa parado
-      let id = 0, pediu = false, erros = []; const manda = m => f.contentWindow?.postMessage(m, MKC), pede = (action, mais) => manda({ type: 'pxteditor', action, id: 'b' + ++id, response: true, ...mais });
-      const fim = (e, hex) => { clearTimeout(rel); clearInterval(rep); removeEventListener('message', ouve); f.remove(); e ? ko(e) : ok(hex); };
+      let id = 0, pediu = false; const manda = m => f.contentWindow?.postMessage(m, MKC), pede = (action, mais) => manda({ type: 'pxteditor', action, id: 'b' + ++id, response: true, ...mais });
+      const fim = (e, hex) => { clearTimeout(rel); removeEventListener('message', ouve); f.remove(); e ? ko(e) : ok(hex); };
       const compila = () => { if (!pediu) { pediu = true; Fabrica.log('compila'); pede('compile'); } };
       const ouve = ev => {
         if (ev.source !== f.contentWindow || ev.origin !== MKC) return; const d = ev.data; if (!d || typeof d !== 'object') return; Fabrica.log(d);
-        if (typeof d.download === 'string') { const q = d.download; setTimeout(() => fim(null, q), Fabrica.espera); return; }
+        if (typeof d.download === 'string') return fim(null, d.download);
         if (d.type === 'pxthost') {
           if (d.action === 'workspacesync') { manda({ ...d, success: true, projects: [projeto], editor: {}, controllerId: 'simulador-de-projetos' }); return; }
-          if (d.action === 'workspacediagnostics') { erros = (d.diagnostics || []).filter(x => x.category === 1 || x.category === 'error'); }
           if (d.response) manda({ type: 'pxthost', id: d.id, success: true });
           if (d.action === 'workspaceloaded') setTimeout(compila, 1500);
         }
         if (d.type === 'pxteditor' && d.success === false) fim(Error('compila'));
       };
-      const rel = setTimeout(() => fim(Object.assign(Error(erros.length ? 'codigo' : 'demora'), { erros })), ms), rep = setInterval(() => { }, 1e6);
+      const rel = setTimeout(() => fim(Error('demora')), ms);
       addEventListener('message', ouve); document.body.append(f);
     });
   }
@@ -45,7 +46,7 @@ const Envio = {
     const pega = async n => { const r = await fetch('palco-microbit/' + n); if (!r.ok) throw Error('rede'); return r.text(); }, [cod, cfg] = await Promise.all([pega('conexao.ts'), pega('pxt.json')]), q = { ...JSON.parse(cfg), disablesVariants: [sem] };
     return { text: { 'conexao.ts': cod, 'main.ts': '\n', 'main.blocks': '', 'README.md': ' ', 'pxt.json': JSON.stringify(q) } };
   },
-  projeto(sem) { if (Blocos.tm) Blocos.salva(); return projetoMB(P.code.mb || '', 'simulador', sem); },
+  monta(sem) { if (Blocos.tm) Blocos.salva(); const q = projetoMB(P.code.mb || '', 'simulador', sem); return P.modo.mb === 'texto' ? Fabrica.confere(q) : Fabrica.hex(q); },
   bib() { return this.carga ??= Promise.all([import(BIBMB + 'usb/index.js/+esm'), import(BIBMB + 'universal-hex/index.js/+esm')]).catch(e => { this.carga = null; throw Error('rede'); }); },
   trava(v) { this.ocupado = v; for (const i of ['evai', 'ehex', 'cogr']) $(i).disabled = v || i !== 'ehex' && !navigator.usb; },
   async grava(faz, pronto) {
@@ -55,18 +56,18 @@ const Envio = {
       if (!this.usb) { this.usb = u.createUSBConnection({ pauseOnHidden: false, deviceSelectionMode: u.DeviceSelectionMode.UseAnyAllowed }); await this.usb.initialize(); }
       if (Elo.porta || Elo.disp) await Elo.fecha();
       this.diz('Escolha a micro:bit na janela do navegador e clique em Conectar.', 0, null); await this.usb.connect();
-      this.diz('Montando o programa…', 0, null); const hex = await Fabrica.hex(await faz(this.usb.getBoardVersion() === 'V1' ? 'mbcodal' : 'mbdal'));
+      this.diz('Montando o programa…', 0, null); const hex = await faz(this.usb.getBoardVersion() === 'V1' ? 'mbcodal' : 'mbdal');
       this.diz('Gravando na placa. Não tire o cabo.', 0, 0); await this.usb.flash(h.createUniversalHexFlashDataSource(hex), { partial: true, progress: (e, p) => this.diz('Gravando na placa. Não tire o cabo.', 0, p ?? null) });
       await this.usb.disconnect().catch(() => { }); this.diz(pronto);
     } catch (e) { await this.usb?.disconnect().catch(() => { }); this.falha(e); } finally { this.trava(false); }
   },
   falha(e) {
-    if (e.message === 'codigo') { const d = e.erros[0]; this.diz(`O MakeCode achou um erro no programa${d?.line >= 0 ? ` (linha ${d.line + 1})` : ''}: ${d?.texto || 'confira o código.'}`, 1); return; }
+    if (e.message === 'codigo') { this.diz('O programa tem um erro e não foi enviado. Clique em Simular para achar a linha, ou confira o texto.', 1); return; }
     console.warn(e); this.diz({ 'no-device-selected': 'Nenhuma placa foi escolhida.', unsupported: 'Este navegador não grava pela USB. Use o Chrome ou o Edge, ou baixe o arquivo .hex.', 'device-in-use': 'Outra aba ou programa está usando a placa. Feche o MakeCode e o PictoBlox e tente de novo.', 'device-disconnected': 'A placa foi desconectada. Ligue o cabo e tente de novo.', timeout: 'A placa demorou para responder. Tire e ligue o cabo e tente de novo.', 'firmware-update-required': 'O firmware desta micro:bit é antigo. Atualize em microbit.org/firmware.' }[e.code] || { rede: 'Não consegui carregar o gravador. Confira a internet e tente de novo.', demora: 'O MakeCode não respondeu. Confira a internet: a escola precisa liberar makecode.microbit.org.', compila: 'O MakeCode não conseguiu montar o programa. Confira o código.' }[e.message] || 'Não consegui gravar. Tire e ligue o cabo USB e tente de novo.', 1);
   },
   async baixa() {
     if (this.ocupado) return; this.trava(true);
-    try { this.diz('Montando o programa…', 0, null); const hex = await Fabrica.hex(this.projeto('mbdal')), a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([hex], { type: 'application/octet-stream' })), download: 'programa-microbit.hex' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); this.diz('Arquivo baixado. Arraste o programa-microbit.hex para a unidade MICROBIT do computador.'); } catch (e) { this.falha(e); } finally { this.trava(false); }
+    try { this.diz('Montando o programa…', 0, null); const hex = await this.monta('mbdal'), a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([hex], { type: 'application/octet-stream' })), download: 'programa-microbit.hex' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); this.diz('Arquivo baixado. Arraste o programa-microbit.hex para a unidade MICROBIT do computador.'); } catch (e) { this.falha(e); } finally { this.trava(false); }
   },
   liga() {
     const dentro = (() => { try { return self !== top; } catch { return true; } })();
@@ -75,8 +76,8 @@ const Envio = {
       $('eno').hidden = !mb || !!navigator.usb && !dentro; $('eno').textContent = dentro ? 'Aqui dentro o navegador pode bloquear a gravação. Abra o simulador em timarcelo.github.io/bancada-de-sensores' : 'Este navegador não grava pela USB. Use o Chrome ou o Edge, ou baixe o arquivo .hex.';
       if (mb && navigator.usb && !dentro) this.bib().catch(() => { }); $('denv').showModal();
     };
-    $('evai').onclick = () => this.grava(async s => this.projeto(s), 'Pronto! O programa está na micro:bit e funciona mesmo sem o computador.'); $('ehex').onclick = () => this.baixa();
-    $('cogr').onclick = () => { this.eco = $('coe'); this.grava(s => this.conexao(s), 'Pronto! Quando aparecer o rostinho feliz, clique em “Conectar por USB” ou “por Bluetooth”.').finally(() => { this.eco = null; }); };
+    $('evai').onclick = () => this.grava(s => this.monta(s), 'Pronto! O programa está na micro:bit e funciona mesmo sem o computador.'); $('ehex').onclick = () => this.baixa();
+    $('cogr').onclick = () => { this.eco = $('coe'); this.grava(async s => Fabrica.hex(await this.conexao(s)), 'Pronto! Quando aparecer o rostinho feliz, clique em “Conectar por USB” ou “por Bluetooth”.').finally(() => { this.eco = null; }); };
     $('ecop').onclick = async () => { if (Blocos.tm) Blocos.salva(); try { await navigator.clipboard.writeText(P.code.ard); this.diz('Código copiado. Cole na IDE do Arduino e clique em Carregar.'); } catch { this.diz('Não consegui copiar. Use o botão de baixar.', 1); } };
     $('eino').onclick = () => { if (Blocos.tm) Blocos.salva(); const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([P.code.ard], { type: 'text/plain' })), download: 'programa.ino' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); this.diz('Arquivo baixado. Abra na IDE do Arduino e clique em Carregar.'); };
   }
