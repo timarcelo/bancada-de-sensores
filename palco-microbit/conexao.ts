@@ -213,6 +213,8 @@ namespace zippzy {
         gesto = "s"
     })
 
+    basic.showIcon(IconNames.Happy)
+
     control.inBackground(function () {
         while (true) {
             const s = serial.readString()

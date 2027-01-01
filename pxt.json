@@ -1,7 +1,7 @@
 {
     "name": "simulador-de-projetos-de-robotica",
     "version": "1.0.0",
-    "description": "O programa da micro:bit fica na pasta zippzy-microbit",
+    "description": "O programa da micro:bit fica na pasta palco-microbit",
     "dependencies": { "core": "*" },
     "files": ["README.md"],
     "supportedTargets": ["microbit"]
