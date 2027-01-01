@@ -219,7 +219,7 @@ Object.assign(Palco, {
     Blocos.define(); this.define(); if (Blocos.fam !== f) Blocos.fam = f;
     if (!this.ws) {
       this.ws = Blockly.inject($('pb'), { ...Blocos.opcoes(), toolbox: this.caixa(f, rb) }); this.ch = ch; this.ws.registerToolboxCategoryCallback('PVAR', ws => { const l = Blockly.Variables.flyoutCategory(ws); if (ws.getAllVariables().length) { const v = ws.getAllVariables().at(-1); for (const t of ['p_vmo', 'p_ves']) { const e = Blockly.utils.xml.textToDom(`<block type="${t}" gap="12"></block>`), q = Blockly.utils.xml.createElement('field'); q.setAttribute('name', 'VAR'); q.setAttribute('id', v.getId()); q.textContent = v.name; e.append(q); l.push(e); } } return l; });
-      this.ws.addChangeListener(ev => { if (ev.isUiEvent || this.mudo || ev.type === 'finished_loading') return; clearTimeout(this.tm); this.tm = setTimeout(() => this.salva(), 120); });
+      this.ws.addChangeListener(ev => { if (ev.isUiEvent || this.mudo || ev.type === 'finished_loading') return; clearTimeout(this.tm); this.tm = setTimeout(() => this.salva(), 120); }); Mochila.prende(this.ws);
     } else if (this.ch !== ch) { this.ws.updateToolbox(this.caixa(f, rb)); this.ch = ch; }
     if (!forca && this.aberto === c.b) return; this.recolhe(); this.mudo = true; this.dono = c; this.aberto = c.b;
     try { this.ws.clear(); Blockly.serialization.workspaces.load({ ...c.b, variables: P.palco.vars.map(v => ({ ...v })) }, this.ws); } catch (e) { console.error(e); avisoApp('Alguns blocos não puderam ser abertos.'); }
