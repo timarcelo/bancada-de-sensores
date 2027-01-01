@@ -232,6 +232,7 @@ Object.assign(Palco, {
   troca(on) { if (P.palco.on === on) return; if (sim) para(); if (this.tm) this.salva(); if (Blocos.tm) Blocos.salva(); this.solta(); P.palco.on = on; edF = null; this.visao(true); editor(true); guarda(); },
   aba(a) { this.pa = a; document.body.dataset.pa = a; for (const q of $('pab').children) q.setAttribute('aria-selected', q.dataset.p === a); if (a === 'desk') requestAnimationFrame(enquadra); if (a === 'pblk') this.ajusta(); },
   grande(v) { document.body.classList.toggle('pgr', v); $('pgra').textContent = v ? 'Reduzir' : 'Tela cheia'; },
+  pistas() { const s = JSON.stringify(P.palco.per.map(c => c.b)), g = k => s.includes('"p_gesto"') && s.includes(`"G":"${k}"`); return s.replace(/"S":"/g, '"S":"input.') + (g('s') ? ' Shake' : '') + (g('e') || g('d') ? ' Dimension.X' : ''); }, // quais controles do ambiente mostrar
   usaPlaca() { const s = JSON.stringify(P.palco.per.map(c => c.b)); return [...PBL.Placa, ...PBL.Robotbit, 'p_bot', 'p_gesto'].some(t => s.includes(`"type":"${t}"`)); },
   teclas() { const s = JSON.stringify(P.palco.per.map(c => c.b)), u = TECP.slice(0, 5).filter(t => s.includes(`"K":"${t[1]}"`) && /"p_tec/.test(s)); $('ptec').innerHTML = u.map(([n, k]) => `<button type="button" data-tec="${k}" aria-label="${n}">${{ ' ': 'espaço', arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→' }[k]}</button>`).join(''); },
   paineis() {

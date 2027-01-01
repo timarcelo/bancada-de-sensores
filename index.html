@@ -124,7 +124,7 @@ body.full #side{position:fixed;inset:0;z-index:30;background:var(--bg)}
 #dbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}#dbl.largo{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}#dbl button{padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;font-weight:500;line-height:1.2}#dbl img{width:100%;height:84px;object-fit:contain}#dbl.largo img{height:auto;aspect-ratio:4/3;border-radius:4px}
 body.pco{--pl:clamp(330px,min(38vw,66vh),660px);grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) var(--pl)!important;grid-template-areas:"top top" "pblk pst" "pblk pin"!important}.pco #pal,.pco #side{display:none!important}.pco #desk{grid-area:pin;border-left:1.5px solid var(--line)}
 .pco #tools #foto,.pco #zo,.pco #zi,.pco header #run{display:none}.pco #tools button{min-height:32px;font-size:14px}.pco #warn{display:none}body.pco:not([data-pa=desk]) #desk,body.pco:not([data-pa=pper]) #pper{visibility:hidden;pointer-events:none}
-.pco .ct #env,.pco #env{max-height:60%}
+.pco .ct #env,.pco #env{max-height:60%}.pco #frente{width:132px;padding:6px 8px 8px}.pco .ct #env{right:152px}.pco .ct #env .r{grid-template-columns:86px minmax(0,1fr) 62px!important;gap:6px;font-size:14px}.pco .ct #env input{grid-row:auto;grid-column:auto}
 body.pgr #palcoA{position:fixed;inset:0;z-index:30;border:0}body.pgr #pab{display:none}body.pgr #pcx_{flex:1;min-height:0;align-items:center;padding-bottom:10px}body.pgr #pcv{width:min(100%,calc((100dvh - 130px)*4/3))}
 @media(max-width:1040px){body.pco{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)!important;grid-template-areas:"top" "pst" "pin"!important}#pblk{grid-area:pin}#palcoA,#pper,.pco #desk{border-left:0}#pab [data-p=pblk]{display:block}body.pco:not([data-pa=pblk]) #pblk{visibility:hidden;pointer-events:none}body.pco:not(.pgr) #pcv{width:min(100%,46vh)}#pqm{min-height:36px;padding:2px 12px}#pqm img{height:26px}}
 #pam{display:none;margin-left:auto;min-height:34px;padding:2px 12px}@media(max-width:1040px){#pam{display:block}body.pam[data-pa=pblk] #pcx_,body.pam[data-pa=pblk] #ptec{display:none}}
@@ -173,13 +173,13 @@ dialog::backdrop{background:#000a}
 <dialog id="per" style="max-width:440px"><form id="perf" style="padding:20px"><p id="perm" style="margin:0 0 12px;font-weight:600"></p><input id="peri" maxlength="24" aria-label="Resposta" autocomplete="off"><div class="row" style="margin-bottom:0"><button class="pri">Continuar</button><button type="button" data-close>Cancelar</button></div></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/blockly.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/msg/pt-br.js"></script>
-<script src="compilador.js?v=2701010803"></script>
-<script src="simulador.js?v=2701010803"></script>
-<script src="microbit.js?v=2701010803"></script>
-<script src="kit.js?v=2701010803"></script>
-<script src="blocos.js?v=2701010803"></script>
-<script src="zippzy.js?v=2701010803"></script>
-<script src="figuras.js?v=2701010803"></script>
-<script src="palco.js?v=2701010803"></script>
-<script src="app.js?v=2701010803"></script>
+<script src="compilador.js?v=2701010806"></script>
+<script src="simulador.js?v=2701010806"></script>
+<script src="microbit.js?v=2701010806"></script>
+<script src="kit.js?v=2701010806"></script>
+<script src="blocos.js?v=2701010806"></script>
+<script src="zippzy.js?v=2701010806"></script>
+<script src="figuras.js?v=2701010806"></script>
+<script src="palco.js?v=2701010806"></script>
+<script src="app.js?v=2701010806"></script>
 </body></html>
