@@ -31,7 +31,7 @@ header .pri{background:#fff;color:#0d3f96;border-color:#fff;min-width:118px}head
 <header><h1>Simulador de Projetos de Robótica</h1>
 <div class="seg" role="group" aria-label="O que mostrar"><button id="vci" aria-pressed="true">Circuito</button><button id="vpa" aria-pressed="false">Palco</button></div><button id="novo">Novo projeto</button><select id="ex" aria-label="Abrir um exemplo"></select>
 <button id="undo" aria-label="Desfazer" title="Desfazer no circuito (Ctrl+Z)">↶</button><button id="redo" aria-label="Refazer" title="Refazer no circuito (Ctrl+Y)">↷</button>
-<button id="share">Salvar / abrir</button><button id="run" class="pri">Simular</button></header>
+<button id="share">Salvar / abrir</button><button id="envia" type="button" title="Enviar o programa para a placa" aria-label="Enviar para a placa">Enviar</button><button id="run" class="pri">Simular</button></header>
 <style>
 #pal{grid-area:pal;overflow:auto;border-right:1.5px solid var(--line);padding:12px}
 #pal h2{font-size:17px;margin:14px 0 6px}#pal h2:first-of-type{margin-top:12px}
@@ -124,7 +124,7 @@ body.full #side{position:fixed;inset:0;z-index:30;background:var(--bg)}
 #dbg button{min-height:36px;padding:2px 12px}#dbg:empty{display:none}#dbg [aria-pressed=true]{background:var(--y);border-color:var(--y);color:#fff}
 #dbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}#dbl.largo{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}#dbl button{padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;font-weight:500;line-height:1.2}#dbl img{width:100%;height:84px;object-fit:contain}#dbl.largo img{height:auto;aspect-ratio:4/3;border-radius:4px}
 body.pco{--pl:clamp(330px,min(38vw,66vh),660px);grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) var(--pl)!important;grid-template-areas:"top top" "pblk pst" "pblk pin"!important}.pco #pal,.pco #side{display:none!important}.pco #desk{grid-area:pin;border-left:1.5px solid var(--line)}
-.pco #tools #foto,.pco #zo,.pco #zi,.pco header #run{display:none}.pco #tools button{min-height:32px;font-size:14px}.pco #warn{display:none}body.pco:not([data-pa=desk]) #desk,body.pco:not([data-pa=pper]) #pper{visibility:hidden;pointer-events:none}
+.pco #tools #foto,.pco #zo,.pco #zi,.pco header #run,.pco header #envia{display:none}.pco #tools button{min-height:32px;font-size:14px}.pco #warn{display:none}body.pco:not([data-pa=desk]) #desk,body.pco:not([data-pa=pper]) #pper{visibility:hidden;pointer-events:none}
 .pco .ct #env,.pco #env{max-height:60%}.pco #frente{width:132px;padding:6px 8px 8px}.pco .ct #env{right:152px}.pco .ct #env .r{grid-template-columns:86px minmax(0,1fr) 62px!important;gap:6px;font-size:14px}.pco .ct #env input{grid-row:auto;grid-column:auto}
 body.pgr #palcoA{position:fixed;inset:0;z-index:30;border:0}body.pgr #pab{display:none}body.pgr #pcx_{flex:1;min-height:0;align-items:center;padding-bottom:10px}body.pgr #pcv{width:min(100%,calc((100dvh - 130px)*4/3))}
 @media(max-width:1040px){body.pco{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)!important;grid-template-areas:"top" "pst" "pin"!important}#pblk{grid-area:pin}#palcoA,#pper,.pco #desk{border-left:0}#pab [data-p=pblk]{display:block}body.pco:not([data-pa=pblk]) #pblk{visibility:hidden;pointer-events:none}body.pco:not(.pgr) #pcv{width:min(100%,46vh)}#pqm{min-height:36px;padding:2px 12px}#pqm img{height:26px}}
@@ -144,9 +144,14 @@ body.pgr #palcoA{position:fixed;inset:0;z-index:30;border:0}body.pgr #pab{displa
 <div id="coard"><div class="cx"><h3>1. Grave o programa de conexão (só na primeira vez)</h3><p>Copie, cole na IDE do Arduino e clique em Carregar. Se o HC-05 estiver ligado, solte os fios dos pinos 0 e 1 antes de gravar.</p><div class="row" style="margin:0"><button type="button" id="coc">Copiar programa</button><button type="button" id="cob">Baixar .ino</button></div></div>
 <div class="cx"><h3>2. Conecte</h3><p>Feche a IDE do Arduino, clique no botão e escolha a porta da placa.</p><div class="row" style="margin:0"><button type="button" class="pri" id="cou1">Conectar por USB</button><button type="button" class="pri" id="cohc">Conectar pelo HC-05</button></div>
 <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Como ligar o HC-05</summary><ol style="margin-top:8px"><li>VCC no 5V e GND no GND.</li><li>TXD do HC-05 no pino 0 (RX) do Arduino.</li><li>RXD do HC-05 no pino 1 (TX), passando por um divisor: resistor de 1 kΩ entre o pino 1 e o RXD, e 2 kΩ entre o RXD e o GND. O RXD trabalha com 3,3 V.</li><li>Nas configurações de Bluetooth do aparelho, pareie o HC-05. A senha costuma ser 1234 ou 0000.</li><li>O cabo USB pode ficar só para alimentar a placa. Não use USB e HC-05 para conversar ao mesmo tempo.</li></ol></details></div></div>
-<div id="comb" hidden><div class="cx"><h3>1. Grave o programa de conexão (só na primeira vez)</h3><p>O link abre o programa pronto no MakeCode. A área dos blocos aparece vazia mesmo: o programa está lá dentro. Ligue a micro:bit no cabo USB e clique em <b>Baixar</b>. Ela mostra um rostinho feliz quando está pronta.</p><a class="bt" target="_blank" rel="noopener" href="https://makecode.microbit.org/#pub:https://github.com/timarcelo/bancada-de-sensores/palco-microbit">Abrir no MakeCode</a></div>
+<div id="comb" hidden><div class="cx"><h3>1. Grave o programa de conexão (só na primeira vez)</h3><p>Ligue a micro:bit no cabo USB e clique no botão. Ela mostra um rostinho feliz quando está pronta.</p><div class="row" style="margin:0"><button type="button" class="pri" id="cogr">Gravar na micro:bit</button><a class="bt" target="_blank" rel="noopener" href="https://makecode.microbit.org/#pub:https://github.com/timarcelo/bancada-de-sensores/palco-microbit">Abrir no MakeCode</a></div></div>
 <div class="cx"><h3>2. Conecte</h3><p>Por Bluetooth não precisa parear: clique no botão e escolha “BBC micro:bit”.</p><div class="row" style="margin:0"><button type="button" class="pri" id="cou2">Conectar por USB</button><button type="button" class="pri" id="coble">Conectar por Bluetooth</button></div></div></div>
 <p id="coe" role="status" style="font-weight:600;min-height:24px"></p><div class="row" style="margin:0"><button type="button" id="cot" hidden>Testar a placa</button><button type="button" id="cod" hidden>Desconectar</button></div></div></dialog>
+<dialog id="denv" aria-labelledby="deh" style="max-width:600px"><div class="dh"><h2 id="deh">Enviar para a placa</h2><button data-close>Fechar</button></div><div style="padding:18px 20px">
+<p id="eno" style="color:var(--red);font-weight:600" hidden></p>
+<div id="emb"><p>Ligue a micro:bit no cabo USB. O programa do circuito fica gravado nela e funciona sem o computador.</p><div class="row"><button type="button" class="pri" id="evai">Enviar pela USB</button><button type="button" id="ehex">Baixar .hex</button></div><p style="font-size:14px;color:var(--soft)">O envio troca o programa que está na placa. Para voltar a usar a micro:bit com o Palco, abra Conectar placa e grave de novo o programa de conexão.</p></div>
+<div id="eard"><p>O Arduino Uno ainda não grava direto daqui. Copie o código, cole na IDE do Arduino e clique em Carregar.</p><div class="row"><button type="button" class="pri" id="ecop">Copiar código</button><button type="button" id="eino">Baixar .ino</button></div></div>
+<progress id="epb" max="1" style="width:100%;height:16px;accent-color:var(--y)" hidden></progress><p id="ees" role="status" style="font-weight:600;min-height:24px;margin:8px 0 0"></p></div></dialog>
 <dialog id="dbib" aria-labelledby="dbh"><div class="dh"><h2 id="dbh"></h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><div class="row" id="dbg" role="group" aria-label="Categoria" style="margin-top:0"></div><div id="dbl"></div><p id="dbm" role="alert" style="color:var(--red);font-weight:600;min-height:24px;margin:8px 0"></p><label class="f" style="margin:0">Ou usar uma imagem sua<input type="file" id="dbf" accept="image/png,image/jpeg,image/webp"></label></div></dialog>
 <style>
 dialog{border:0;border-radius:10px;background:var(--bg);color:var(--ink);padding:0;width:min(920px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto}
@@ -182,15 +187,17 @@ dialog::backdrop{background:#000a}
 <dialog id="per" style="max-width:440px"><form id="perf" style="padding:20px"><p id="perm" style="margin:0 0 12px;font-weight:600"></p><input id="peri" maxlength="24" aria-label="Resposta" autocomplete="off"><div class="row" style="margin-bottom:0"><button class="pri">Continuar</button><button type="button" data-close>Cancelar</button></div></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/blockly.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/msg/pt-br.js"></script>
-<script src="compilador.js?v=2701011037"></script>
-<script src="simulador.js?v=2701011037"></script>
-<script src="microbit.js?v=2701011037"></script>
-<script src="kit.js?v=2701011037"></script>
-<script src="blocos.js?v=2701011037"></script>
-<script src="zippzy.js?v=2701011037"></script>
-<script src="figuras.js?v=2701011037"></script>
-<script src="atores.js?v=2701011037"></script>
-<script src="palco.js?v=2701011037"></script>
-<script src="conexao.js?v=2701011037"></script>
-<script src="app.js?v=2701011037"></script>
+<script src="compilador.js?v=2701011112"></script>
+<script src="simulador.js?v=2701011112"></script>
+<script src="microbit.js?v=2701011112"></script>
+<script src="kit.js?v=2701011112"></script>
+<script src="blocos.js?v=2701011112"></script>
+<script src="zippzy.js?v=2701011112"></script>
+<script src="figuras.js?v=2701011112"></script>
+<script src="atores.js?v=2701011112"></script>
+<script src="kitzippzy.js?v=2701011112"></script>
+<script src="palco.js?v=2701011112"></script>
+<script src="conexao.js?v=2701011112"></script>
+<script src="enviar.js?v=2701011112"></script>
+<script src="app.js?v=2701011112"></script>
 </body></html>

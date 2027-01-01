@@ -32,11 +32,12 @@ const PBL = { Placa: ['led', 'led_brilho', 'led_rgb', 'dig_esc', 'ana_esc', 'ser
 const CATP = { Eventos: '#1d4ed8', Movimento: '#2476d2', 'Aparência': '#7b4bc4', Som: '#b0408a', Controle: '#b25a12', Placa: '#a83a34', Robotbit: '#6d3fc0', 'Sensores do palco': '#0b7a75', Operadores: '#2a8a4a', Caneta: '#0f7a52', 'Variáveis': '#c0392b' };
 const TIPB = new Set([...Object.keys(PB), ...Object.values(PBL).flat()]);
 
+const FAMAX = 120; // fantasias por personagem
 const novoPer = (k, x = 0, y = 0, n) => { const d = PERS[k]; return { id: 'p' + Math.random().toString(36).slice(2, 9), n: n || d.n, x, y, d: 90, t: 100, v: true, r: 'l', fi: 0, fa: d.c.map((c, i) => ({ n: c[0], s: k + '/' + i })), b: est([], b('p_band')) }; };
 const palcoVazio = () => ({ on: false, fi: 0, fu: [{ n: 'Branco', s: 'branco' }], per: [novoPer('zippzy')], vars: [] });
 function limpaPalco(j) {
   const p = palcoVazio(); if (!j || typeof j !== 'object' || !Array.isArray(j.per)) return p; p.on = !!j.on; const ids = new Set();
-  const figs = (a, c) => (Array.isArray(a) ? a : []).slice(0, 30).filter(f => f && figOk(f.s, c)).map(f => ({ n: tx(f.n, 24) || 'imagem', s: f.s }));
+  const figs = (a, c) => (Array.isArray(a) ? a : []).slice(0, FAMAX).filter(f => f && figOk(f.s, c)).map(f => ({ n: tx(f.n, 24) || 'imagem', s: f.s }));
   const fu = figs(j.fu, true); if (fu.length) p.fu = fu; p.fi = nu(j.fi, 0, 0, p.fu.length - 1) | 0;
   p.vars = (Array.isArray(j.vars) ? j.vars : []).slice(0, 100).filter(v => v && typeof v.id === 'string' && typeof v.name === 'string').map(v => ({ id: v.id.slice(0, 40), name: v.name.slice(0, 40) }));
   const L = j.per.slice(0, PALMAX).map(c => { if (!c) return; const fa = figs(c.fa); if (!fa.length) return; const o = { id: /^\w{1,16}$/.test(c.id) && !ids.has(c.id) ? c.id : 'p' + uid(), n: tx(c.n, 24) || 'Personagem', x: nu(c.x, 0, -300, 300), y: nu(c.y, 0, -240, 240), d: nu(c.d, 90, -180, 180), t: nu(c.t, 100, 5, 500), v: c.v !== false, r: 'ltn'.includes(c.r) && c.r ? c.r : 'l', fa, fi: nu(c.fi, 0, 0, fa.length - 1) | 0, b: c.b?.blocks ? c.b : est([], b('p_band')) }; ids.add(o.id); return o; }).filter(Boolean);
@@ -67,7 +68,7 @@ const fld = (b, k) => { const v = b.fields?.[k]; return v && typeof v === 'objec
 const Palco = {
   sel: null, on: false, R: null, im: new Map(),
   // ---------- imagens e desenho ----------
-  img(s, cena) { const k = (cena ? 'c' : 'p') + s; let o = this.im.get(k); if (!o) { const f = figura(s, cena); o = { im: new Image(), w: f.w, h: f.h, ok: false }; o.im.onload = () => { o.ok = true; if (!o.w) { const q = cena ? 1 : Math.min(1, 140 / Math.max(o.im.naturalWidth, o.im.naturalHeight)); o.w = o.im.naturalWidth * q; o.h = o.im.naturalHeight * q; } this.pinta(); }; o.im.src = figSrc(s, cena); this.im.set(k, o); } return o; },
+  img(s, cena) { const k = (cena ? 'c' : 'p') + s; let o = this.im.get(k); if (!o) { const f = figura(s, cena); if (f.falta) return { ok: false, w: f.w, h: f.h }; o = { im: new Image(), w: f.w, h: f.h, ok: false }; o.im.onload = () => { o.ok = true; if (!o.w) { const q = cena ? 1 : Math.min(1, 140 / Math.max(o.im.naturalWidth, o.im.naturalHeight)); o.w = o.im.naturalWidth * q; o.h = o.im.naturalHeight * q; } this.pinta(); }; o.im.src = figSrc(s, cena); this.im.set(k, o); } return o; },
   inst(c) { return { m: c, x: c.x, y: c.y, d: c.d, t: c.t, v: c.v, r: c.r, fi: c.fi, ef: { cor: 0, fan: 0, bri: 0 }, fala: null, can: { on: false, cor: '#1456c4', esp: 3 }, clone: false }; },
   lista() { return this.R ? this.R.inst : P.palco.per.map(c => this.inst(c)); },
   bicho(g, i, so) { // desenha um personagem no contexto g, em coordenadas do palco
@@ -241,18 +242,20 @@ Object.assign(Palco, {
   paineis() {
     const c = eu(), pal = P.palco; this.sel = c.id;
     $('pl').innerHTML = pal.per.map(q => `<button type="button" data-per="${q.id}" aria-pressed="${q === c}"><img src="${figSrc(q.fa[q.fi].s)}" alt=""><span>${esc(q.n)}</span></button>`).join('') + '<button type="button" class="mais" data-mais="per"><b>+</b><span>Novo</span></button>';
-    $('pfa').innerHTML = c.fa.map((f, i) => `<button type="button" data-fan="${i}" aria-pressed="${i === c.fi}" title="${esc(f.n)}"><img src="${figSrc(f.s)}" alt="${esc(f.n)}"><i>${i + 1}</i></button>`).join('') + '<button type="button" class="mais" data-mais="fan" aria-label="Adicionar fantasia"><b>+</b></button>';
+    $('pfa').innerHTML = c.fa.map((f, i) => `<button type="button" data-fan="${i}" aria-pressed="${i === c.fi}" title="${esc(f.n)}"><img loading="lazy" src="${figSrc(f.s)}" alt="${esc(f.n)}"><i>${i + 1}</i></button>`).join('') + '<button type="button" class="mais" data-mais="fan" aria-label="Adicionar fantasia"><b>+</b></button>';
     $('pfu').innerHTML = pal.fu.map((f, i) => `<button type="button" data-fun="${i}" aria-pressed="${i === pal.fi}" title="${esc(f.n)}"><img src="${figSrc(f.s, true)}" alt="${esc(f.n)}"><i>${i + 1}</i></button>`).join('') + '<button type="button" class="mais" data-mais="fun" aria-label="Adicionar cenário"><b>+</b></button>';
     $('pnome').value = c.n; $('pcx').value = Math.round(c.x); $('pcy').value = Math.round(c.y); $('pct').value = Math.round(c.t); $('pcv_').checked = c.v; $('pdel').disabled = pal.per.length < 2; $('pfdel').disabled = c.fa.length < 2; $('pudel').disabled = pal.fu.length < 2;
   },
+  chegou() { clearTimeout(this.tch); this.tch = setTimeout(() => { for (const m of document.querySelectorAll('img[data-f]')) if (m.dataset.v) m.src = figSrc(m.dataset.f, m.dataset.c === '1'); if (P.palco.on) { if (!document.activeElement?.matches?.('#pper input')) this.paineis(); this.pinta(); } }, 60); }, // um pacote de imagens terminou de baixar
   mudou(bl) { this.solta(); this.paineis(); this.pinta(); if (bl) this.blocos(true); guarda(); },
   escolheDe(q, gr = 'Todos') { // biblioteca de personagens, fantasias ou cenários
-    this.quer = q; $('dbh').textContent = { per: 'Escolher personagem', fan: 'Adicionar fantasia', fun: 'Escolher cenário' }[q]; const im = (v, s, n, c) => `<button type="button" data-lib="${v}"><img src="${figSrc(s, c)}" alt=""><span>${n}</span></button>`;
-    $('dbg').innerHTML = q === 'fun' ? '' : GRUPOS.map(g => `<button type="button" data-g="${g}" aria-pressed="${g === gr}">${g}</button>`).join(''); const PE = Object.entries(PERS).filter(([, v]) => gr === 'Todos' || v.g === gr); $('dbl').className = q === 'fun' ? 'largo' : ''; $('dbl').innerHTML = q === 'fun' ? Object.entries(CENA).map(([k, v]) => im(k, k, v[0], true)).join('') : q === 'per' ? PE.map(([k, v]) => im(k, k + '/' + (/^(nuvem|planta|lampada|robo|carro|foguete|led|alien)$/.test(k) ? 1 : 0), v.n)).join('') : PE.flatMap(([k, v]) => v.c.map((c, i) => im(k + '/' + i, k + '/' + i, v.n === 'Robô' || v.c.length > 1 ? `${v.n}: ${c[0]}` : v.n))).join(''); $('dbm').textContent = ''; if (!$('dbib').open) $('dbib').showModal();
+    this.quer = q; $('dbh').textContent = { per: 'Escolher personagem', fan: 'Adicionar fantasia', fun: 'Escolher cenário' }[q]; const im = (v, s, n, c) => `<button type="button" data-lib="${v}"><img src="${VAZIA}" data-f="${s}" data-c="${c ? 1 : 0}" alt=""><span>${n}</span></button>`;
+    $('dbg').innerHTML = q === 'fun' ? '' : GRUPOS.map(g => `<button type="button" data-g="${g}" aria-pressed="${g === gr}">${g}</button>`).join(''); const PE = Object.entries(PERS).filter(([, v]) => gr === 'Todos' || v.g === gr); $('dbl').className = q === 'fun' ? 'largo' : ''; $('dbl').innerHTML = q === 'fun' ? Object.entries(CENA).map(([k, v]) => im(k, k, v[0], true)).join('') : q === 'per' ? PE.map(([k, v]) => im(k, k + '/' + (/^(nuvem|planta|lampada|robo|carro|foguete|led|alien)$/.test(k) ? 1 : 0), v.n)).join('') : PE.flatMap(([k, v]) => v.c.map((c, i) => im(k + '/' + i, k + '/' + i, v.n === 'Robô' || v.c.length > 1 ? `${v.n}: ${c[0]}` : v.n))).join(''); $('dbm').textContent = ''; if (!$('dbib').open) $('dbib').showModal(); $('dbib').scrollTop = 0;
+    this.vig?.disconnect(); this.vig = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { const m = e.target; this.vig.unobserve(m); m.dataset.v = 1; m.src = figSrc(m.dataset.f, m.dataset.c === '1'); } }, { root: $('dbib'), rootMargin: '150px' }); for (const m of $('dbl').querySelectorAll('img')) this.vig.observe(m);
   },
   poe(s, n) {
     const q = this.quer; if (q === 'per' && P.palco.per.length >= PALMAX) { $('dbm').textContent = `O limite é de ${PALMAX} personagens.`; return; } antes(1); if (q === 'per') { const k = P.palco.per.length, nm = m => { let x = m, i = 2; while (P.palco.per.some(c => c.n === x)) x = m + ' ' + i++; return x; }; let c; if (s.startsWith('data:')) { c = novoPer('robo', 0, 0, nm(n)); c.fa = [{ n, s }]; } else c = novoPer(s, 0, 0, nm(PERS[s].n)); c.x = (k * 70 + 60) % 300 - 150 + 90 * (k % 2); c.y = (k * 50) % 160 - 80; P.palco.per.push(c); this.sel = c.id; }
-    else if (q === 'fan') { const c = eu(); if (c.fa.length < 30) { c.fa.push({ n, s }); c.fi = c.fa.length - 1; } } else if (P.palco.fu.length < 30) { P.palco.fu.push({ n, s }); P.palco.fi = P.palco.fu.length - 1; }
+    else if (q === 'fan') { const c = eu(); if (c.fa.length < FAMAX) { c.fa.push({ n, s }); c.fi = c.fa.length - 1; } } else if (P.palco.fu.length < FAMAX) { P.palco.fu.push({ n, s }); P.palco.fi = P.palco.fu.length - 1; }
     $('dbib').close(); this.mudou(q === 'per');
   },
   liga() {

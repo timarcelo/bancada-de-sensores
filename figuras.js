@@ -37,8 +37,14 @@ const CENA = {
   praia: ['Praia', `<rect width="480" height="360" fill="#9fdcff"/><circle cx="80" cy="60" r="28" fill="#ffd23f"/>${nuv(220, 40, 1.2)}${nuv(360, 70)}<rect y="170" width="480" height="80" fill="#2f9fd6"/><path d="M0 200h90M150 190h70M280 205h90M400 188h60" stroke="#bfeaff" stroke-width="4" stroke-linecap="round"/><path d="M0 250q120-22 240-4t240-8v122H0z" fill="#f3dca0"/><path d="M400 290q-14-70 14-130" stroke="#8a5a33" stroke-width="12" fill="none"/><path d="M414 160q-50-26-70 16M414 160q-26-44-66-32M414 160q40-34 64-4M414 160q34-4 52 36" stroke="#3a9a4a" stroke-width="13" fill="none" stroke-linecap="round"/>`],
   pista: ['Pista', '<rect width="480" height="360" fill="#eef4fb"/><path d="M90 60H360q70 0 70 70t-60 80-60 70-70 30H110q-60 0-60-60V110q0-50 40-50z" fill="none" stroke="#17181a" stroke-width="24" stroke-linejoin="round"/><path d="M150 46v28" stroke="#c8201c" stroke-width="8"/>']
 };
+// pacotes de imagens (pasta kit): cada um é baixado só quando uma imagem dele aparece
+const PACS = {}, VAZIA = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', PACOTE = (p, l) => { PACS[p] = l; };
+const pacote_ = r => { // endereço da imagem, ou nada enquanto o pacote não chega
+  const [p, i] = r.split(':'); if (Array.isArray(PACS[p])) return PACS[p][i]; if (PACS[p] === undefined) { PACS[p] = 0; const e = document.createElement('script'); e.src = `kit/${p}.js`; e.onload = () => { if (Array.isArray(PACS[p])) Palco.chegou(); }; e.onerror = () => { e.remove(); setTimeout(() => { delete PACS[p]; }, 4000); }; document.head.append(e); }
+};
 const figura = (s, cena) => { // devolve { src, w, h } de um desenho da biblioteca ou de uma imagem enviada
-  if (s.startsWith('data:')) return { src: s, w: 0, h: 0 }; const [k, i] = s.split('/'), q = cena ? { w: 480, h: 360, d: (CENA[k] || CENA.branco)[1] } : { ...(PERS[k] || PERS.robo), d: ((PERS[k] || PERS.robo).c[i] || PERS[k].c[0])[1] };
+  if (s.startsWith('data:')) return { src: s, w: 0, h: 0 }; const [k, i] = s.split('/'), q = cena ? { w: 480, h: 360, d: (CENA[k] || CENA.branco)[1] } : (() => { const p = PERS[k] || PERS.robo, c = p.c[i] || p.c[0]; return { ...p, d: c[1], w: c[2] || p.w, h: c[3] || p.h }; })();
+  if (/^\w+:\d+$/.test(q.d)) { const u = pacote_(q.d); return { src: u || VAZIA, w: q.w, h: q.h, falta: !u }; }
   if (q.img) return { src: q.d, w: q.w, h: q.h }; return { svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${q.w} ${q.h}" width="${q.w * 3}" height="${q.h * 3}">${q.d}</svg>`, w: q.w, h: q.h };
 };
 const figSrc = (s, cena) => { const f = figura(s, cena); return f.src || 'data:image/svg+xml,' + encodeURIComponent(f.svg); };

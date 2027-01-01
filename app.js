@@ -427,7 +427,7 @@ document.querySelectorAll('[data-close]').forEach(q => q.onclick = () => q.close
 function tudo(g) { circuito(); inspetor(); editor(); Palco.visao(); if (g) guarda(); }
 try { meus = (JSON.parse(localStorage.getItem('bancada-sensores')) || []).map(limpaDef).filter(Boolean); feitas = new Set(JSON.parse(localStorage.getItem('bancada-missoes')) || []); } catch { }
 try { P = limpaP(JSON.parse(localStorage.getItem('bancada-projeto'))); if (!P.comps.length && !P.palco.on) P = null; } catch { P = null; }
-P ||= monta('carro'); Palco.liga(); Conexao.liga(); paleta(); guia(); tudo(); enquadra(); { let w = 0; const ro = new ResizeObserver(() => { const r = cv.getBoundingClientRect(); if (Math.abs(r.width - w) > 60) { w = r.width; enquadra(); } Blocos.ajusta(); if ($('icur') && sel?.c?.t === 'sen') curva($('icur'), defs(sel.c.p.def), +sel.c.p.x); }); ro.observe(cv); ro.observe($('side')); }
+P ||= monta('carro'); Palco.liga(); Conexao.liga(); Envio.liga(); paleta(); guia(); tudo(); enquadra(); { let w = 0; const ro = new ResizeObserver(() => { const r = cv.getBoundingClientRect(); if (Math.abs(r.width - w) > 60) { w = r.width; enquadra(); } Blocos.ajusta(); if ($('icur') && sel?.c?.t === 'sen') curva($('icur'), defs(sel.c.p.def), +sel.c.p.x); }); ro.observe(cv); ro.observe($('side')); }
 
 // ---------- salvar imagem em PNG ----------
 { let quer = 'c', arq = null, vez = 0, fontes;
