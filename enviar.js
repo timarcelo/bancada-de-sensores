@@ -7,9 +7,10 @@ const EXTS = [ // extensão de cada espaço de nomes que os blocos usam
   [/\bI2C_LCD1602\./, 'i2cLCD1602', 'github:makecode-extensions/i2cLCD1602'], [/\bBMP280\./, 'BMP280', 'github:makecode-extensions/BMP280'], [/\bDS3231\./, 'DS3231', 'github:AlexandreFrolov/DS3231'],
   [/\bHX711\./, 'HX711', 'github:daferdur/pxt-myHX711'], [/\bdstemp\./, 'dstemp', 'github:bsiever/microbit-dstemp'], [/\bdht11_dht22\./, 'dht11_dht22', 'github:alankrantas/pxt-DHT11_DHT22'],
   [/\bmakerbit\./, 'makerbit-ir-receiver', 'github:1010Technologies/pxt-makerbit-ir-receiver'], [/\bradio\./, 'radio', '*'], [/soundLevel|onSound/, 'microphone', '*']];
-const projetoMB = (codigo, nome) => {
+// sem = versão da placa que não precisa ser compilada: mbdal é a V1 e mbcodal é a V2
+const projetoMB = (codigo, nome, sem = 'mbdal') => {
   const dependencies = { core: '*' }; for (const [re, k, v] of EXTS) if (re.test(codigo)) dependencies[k] = v;
-  return { text: { 'main.ts': codigo, 'main.blocks': '', 'README.md': ' ', 'pxt.json': JSON.stringify({ name: nome, description: '', dependencies, files: ['main.blocks', 'main.ts', 'README.md'], preferredEditor: 'tsprj' }) } };
+  return { text: { 'main.ts': codigo, 'main.blocks': '', 'README.md': ' ', 'pxt.json': JSON.stringify({ name: nome, description: '', dependencies, files: ['main.blocks', 'main.ts', 'README.md'], preferredEditor: 'tsprj', disablesVariants: [sem] }) } };
 };
 // compila um projeto do MakeCode e devolve o arquivo .hex
 const Fabrica = {

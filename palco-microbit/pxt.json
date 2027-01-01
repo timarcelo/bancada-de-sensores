@@ -27,5 +27,8 @@
     },
     "supportedTargets": [
         "microbit"
+    ],
+    "disablesVariants": [
+        "mbdal"
     ]
 }
