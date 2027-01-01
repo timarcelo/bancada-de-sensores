@@ -136,12 +136,12 @@ body.pgr #palcoA{position:fixed;inset:0;z-index:30;border:0}body.pgr #pab{displa
 #pblk{position:relative}#mdiz{position:absolute;left:50%;bottom:160px;transform:translateX(-50%);z-index:20;background:#17181a;color:#fff;border-radius:8px;padding:8px 16px;font-size:16px;text-align:center;pointer-events:none;max-width:90%}#mfan{position:fixed;left:0;top:0;z-index:60;pointer-events:none;opacity:.88;display:none}#mfan svg{display:block;overflow:visible}body.marr #moch,body.marr #pl [data-per]:not([aria-pressed=true]){outline:3px dashed #58a0ff;outline-offset:-3px}body.marr .alvo{outline:4px solid #177a45!important;background:#d9f2e3!important;color:#12203f}body.marr{user-select:none;-webkit-user-select:none}</style>
 <section id="pblk" aria-label="Blocos do personagem" hidden><div id="pqm"><span id="pqn" style="display:contents"></span><button id="pam" type="button">Ampliar</button></div><div id="pb"></div><div id="mdiz" role="status" hidden></div><div id="moch"><button id="mbt" type="button" aria-expanded="false" aria-controls="mlis">Mochila (0)</button><div id="mlis" hidden></div></div></section>
 <section id="palcoA" aria-label="Palco" hidden><div id="pbar"><button id="ppg" aria-label="Começar">▶ Começar</button><button id="pps" aria-label="Parar">■ Parar</button><button id="pcon" type="button">Conectar placa</button><button id="pgra">Tela cheia</button></div>
-<div id="pcx_"><canvas id="pcv" width="960" height="720" tabindex="0" aria-label="Palco com os personagens"></canvas><span id="pxy"></span><form id="pperg" hidden><label id="ppq" for="ppi"></label><input id="ppi" maxlength="100" autocomplete="off"><button class="pri">Responder</button></form></div>
+<p id="iast" role="status" hidden></p><div id="pcx_"><canvas id="pcv" width="960" height="720" tabindex="0" aria-label="Palco com os personagens"></canvas><span id="pxy"></span><form id="pperg" hidden><label id="ppq" for="ppi"></label><input id="ppi" maxlength="100" autocomplete="off"><button class="pri">Responder</button></form></div>
 <div id="ptec"></div><p id="pav" role="status" style="margin:0"></p>
 <div id="pab" role="tablist"><button role="tab" data-p="pblk">Blocos</button><button role="tab" data-p="pper">Personagens</button><button role="tab" data-p="desk">Circuito</button></div></section>
 <section id="pper" aria-label="Personagens" hidden><div class="fig" id="pl"></div>
 <div class="cam"><label>Nome<input id="pnome" maxlength="24"></label><label>x<input id="pcx" type="number"></label><label>y<input id="pcy" type="number"></label><label>Tamanho %<input id="pct" type="number"></label><label class="v"><input type="checkbox" id="pcv_">Aparece</label><button id="pdup" type="button">Duplicar</button><button id="pdel" type="button">Excluir</button></div>
-<h2>Fantasias <button id="pfed" type="button">Editar fantasia</button><button id="pfdel" type="button" style="margin-left:0">Excluir fantasia</button></h2><div class="fig p" id="pfa"></div><h2>Cenários <button id="pued" type="button">Editar cenário</button><button id="pudel" type="button" style="margin-left:0">Excluir cenário</button></h2><div class="fig p" id="pfu"></div></section>
+<h2>Fantasias <button id="pfed" type="button">Editar fantasia</button><button id="pfdel" type="button" style="margin-left:0">Excluir fantasia</button></h2><div class="fig p" id="pfa"></div><h2>Cenários <button id="pued" type="button">Editar cenário</button><button id="pudel" type="button" style="margin-left:0">Excluir cenário</button></h2><div class="fig p" id="pfu"></div><h2>Inteligência artificial <button id="iatr" type="button">Treinar minha IA</button></h2></section>
 <dialog id="dcon" aria-labelledby="dch" style="max-width:640px"><div class="dh"><h2 id="dch">Conectar placa de verdade</h2><button data-close>Fechar</button></div><div style="padding:18px 20px">
 <p id="cono" style="color:var(--red);font-weight:600" hidden></p><div class="row" id="coa" role="group" aria-label="Placa" style="margin-top:0"><button type="button" data-c="ard">Arduino Uno</button><button type="button" data-c="mb">micro:bit V2</button></div>
 <div id="coard"><div class="cx"><h3>1. Grave o programa de conexão (só na primeira vez)</h3><p>Copie, cole na IDE do Arduino e clique em Carregar. Se o HC-05 estiver ligado, solte os fios dos pinos 0 e 1 antes de gravar.</p><div class="row" style="margin:0"><button type="button" id="coc">Copiar programa</button><button type="button" id="cob">Baixar .ino</button></div></div>
@@ -159,6 +159,9 @@ body.pgr #palcoA{position:fixed;inset:0;z-index:30;border:0}body.pgr #pab{displa
 <div id="pdb"><label>Nome<input id="pdn" maxlength="24"></label><button id="pdu" type="button" aria-label="Desfazer">↶</button><button id="pdr" type="button" aria-label="Refazer">↷</button><button id="pdvh" type="button">Virar ↔</button><button id="pdvv" type="button">Virar ↕</button><button id="pdl" type="button">Limpar tudo</button><button id="pdm" type="button" aria-label="Diminuir zoom">−</button><button id="pdp" type="button" aria-label="Aumentar zoom">+</button><span style="flex:1"></span><button id="pdv" type="button">Salvar como nova</button><button id="pdo" type="button" class="pri">Salvar</button></div>
 <div id="pdt" role="group" aria-label="Ferramentas"></div><div id="pda"><div id="pdf"><canvas id="pd1" width="960" height="720"></canvas><canvas id="pd2" width="960" height="720" aria-label="Folha de desenho"></canvas></div></div>
 <div id="pdx"><div id="pdc" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div id="pdcs" role="group" aria-label="Cores"></div><label>Outra cor<input id="pdk" type="color"></label></div><label id="pdes">Tamanho<input id="pds" type="range" min="2" max="80" value="12"></label><label id="pdce"><input id="pdch" type="checkbox" checked>Preencher</label><label id="pdtx">Texto<input id="pdi" maxlength="40" value="Oi!"></label><span id="pdse" style="display:contents"><button id="pdsc" type="button">Carimbar cópia</button><button id="pdsa" type="button">Apagar parte</button></span><span id="pdd"></span><p id="pde" role="status"></p></div></div></dialog>
+<style>#iast{margin:0 10px 6px;padding:5px 10px;border-radius:6px;background:#e6efff;color:#0c1f42;font-size:15px}#iast.ruim{background:#fde8e6;color:#8f1410;font-weight:600}body.pgr #iast{flex:none}
+#dtr{max-width:900px}#iag{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;padding:16px 20px}#iav{width:100%;aspect-ratio:4/3;background:#0c1f42;border-radius:8px;display:block}#iam{min-height:48px;margin:8px 0;font-weight:600}#iag small{color:var(--soft);font-size:14px;display:block}#iac{display:grid;gap:10px}#iac>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;border:1.5px solid var(--line);border-radius:8px;padding:8px}#iac input{min-height:38px;padding:2px 10px;width:100%}#iac .q{font-size:14px;color:var(--soft);grid-column:1;grid-row:2}#iac button{min-height:38px;padding:2px 10px}#iac progress{grid-column:2/4;grid-row:2;width:100%;height:14px;accent-color:#1456c4}#iac b{grid-row:2;grid-column:4;font-size:14px;text-align:right}#iac.oc button{opacity:.5;pointer-events:none}#iacl[hidden]{display:none}@media(max-width:760px){#iag{grid-template-columns:1fr}#iav{max-width:300px;margin:auto}}</style>
+<dialog id="dtr" aria-labelledby="iah"><div class="dh"><h2 id="iah">Treinar minha IA</h2><button data-close>Pronto</button></div><div id="iag"><div><canvas id="iav" width="480" height="360" aria-label="Imagem da câmera"></canvas><p id="iam" role="status"></p><label class="f" id="iacl" hidden>Câmera<select id="iacs"></select></label><small>As imagens não saem do computador e nenhuma foto é guardada. O projeto guarda só os números que a IA aprendeu. Dica: deixe uma classe “Nada”, gravada só com o fundo.</small></div><div><div id="iac"></div><div class="row"><button type="button" id="ian">+ Nova classe</button></div></div></div></dialog>
 <dialog id="denv" aria-labelledby="deh" style="max-width:600px"><div class="dh"><h2 id="deh">Enviar para a placa</h2><button data-close>Fechar</button></div><div style="padding:18px 20px">
 <p id="eno" style="color:var(--red);font-weight:600" hidden></p>
 <div id="emb"><p>Ligue a micro:bit no cabo USB. O programa do circuito fica gravado nela e funciona sem o computador.</p><div class="row"><button type="button" class="pri" id="evai">Enviar pela USB</button><button type="button" id="ehex">Baixar .hex</button><button type="button" id="elim">Limpar a placa</button></div><p style="font-size:14px;color:var(--soft)">O envio troca o programa que está na placa. Limpar a placa apaga o programa dela e deixa a tela vazia. Para voltar a usar a micro:bit com o Palco, abra Conectar placa e grave de novo o programa de conexão.</p></div>
@@ -199,20 +202,21 @@ dialog::backdrop{background:#000a}
 <dialog id="per" style="max-width:440px"><form id="perf" style="padding:20px"><p id="perm" style="margin:0 0 12px;font-weight:600"></p><input id="peri" maxlength="24" aria-label="Resposta" autocomplete="off"><div class="row" style="margin-bottom:0"><button class="pri">Continuar</button><button type="button" data-close>Cancelar</button></div></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/blockly.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/msg/pt-br.js"></script>
-<script src="compilador.js?v=2701011208"></script>
-<script src="simulador.js?v=2701011208"></script>
-<script src="microbit.js?v=2701011208"></script>
-<script src="kit.js?v=2701011208"></script>
-<script src="blocos.js?v=2701011208"></script>
-<script src="zippzy.js?v=2701011208"></script>
-<script src="figuras.js?v=2701011208"></script>
-<script src="atores.js?v=2701011208"></script>
-<script src="kitzippzy.js?v=2701011208"></script>
-<script src="palco.js?v=2701011208"></script>
-<script src="conexao.js?v=2701011208"></script>
-<script src="enviar.js?v=2701011208"></script>
-<script src="mochila.js?v=2701011208"></script>
-<script src="pintor.js?v=2701011208"></script>
-<script src="matematica.js?v=2701011208"></script>
-<script src="app.js?v=2701011208"></script>
+<script src="compilador.js?v=2701011225"></script>
+<script src="simulador.js?v=2701011225"></script>
+<script src="microbit.js?v=2701011225"></script>
+<script src="kit.js?v=2701011225"></script>
+<script src="blocos.js?v=2701011225"></script>
+<script src="zippzy.js?v=2701011225"></script>
+<script src="figuras.js?v=2701011225"></script>
+<script src="atores.js?v=2701011225"></script>
+<script src="kitzippzy.js?v=2701011225"></script>
+<script src="palco.js?v=2701011225"></script>
+<script src="ia.js?v=2701011225"></script>
+<script src="conexao.js?v=2701011225"></script>
+<script src="enviar.js?v=2701011225"></script>
+<script src="mochila.js?v=2701011225"></script>
+<script src="pintor.js?v=2701011225"></script>
+<script src="matematica.js?v=2701011225"></script>
+<script src="app.js?v=2701011225"></script>
 </body></html>

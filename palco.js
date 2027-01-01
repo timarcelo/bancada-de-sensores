@@ -30,7 +30,7 @@ const PB = {
 };
 // blocos da placa e de cálculo que já existem no circuito e também valem aqui
 const PBL = { Placa: ['led', 'led_brilho', 'led_rgb', 'dig_esc', 'ana_esc', 'servo', 'ponte', 'ponte_p', 'nota', 'nota_a', 'dig_le', 'ana_le', 'tensao', 'sensor', 'dist', 'dht', 'ds18', 'bmp', 'botao', 'interno', 'icone', 'seta', 'desenho', 'numero_t', 'texto_t', 'barras', 'limpa_t', 'lcd', 'lcd_l'], Robotbit: ['rb_motor', 'rb_dois', 'rb_para', 'rb_servo', 'rb_cor', 'rb_px'], Controle: ['repetir', 'se', 'senao', 'enquanto'], Operadores: ['conta', 'sorteio', 'comp', 'eou', 'nao', 'mapear', 'arred', 'juntar'] };
-const CATP = { Eventos: '#1d4ed8', Movimento: '#2476d2', 'Aparência': '#7b4bc4', Som: '#b0408a', Controle: '#b25a12', Placa: '#a83a34', Robotbit: '#6d3fc0', 'Sensores do palco': '#0b7a75', Operadores: '#2a8a4a', Caneta: '#0f7a52', 'Variáveis': '#c0392b' };
+const CATP = { Eventos: '#1d4ed8', Movimento: '#2476d2', 'Aparência': '#7b4bc4', Som: '#b0408a', Controle: '#b25a12', Placa: '#a83a34', Robotbit: '#6d3fc0', 'Sensores do palco': '#0b7a75', 'Inteligência artificial': '#4453c9', Operadores: '#2a8a4a', Caneta: '#0f7a52', 'Variáveis': '#c0392b' };
 const TIPB = new Set([...Object.keys(PB), ...Object.values(PBL).flat()]);
 
 const FAMAX = 120; // fantasias por personagem
@@ -42,6 +42,7 @@ function limpaPalco(j) {
   const fu = figs(j.fu, true); if (fu.length) p.fu = fu; p.fi = nu(j.fi, 0, 0, p.fu.length - 1) | 0;
   p.vars = (Array.isArray(j.vars) ? j.vars : []).slice(0, 100).filter(v => v && typeof v.id === 'string' && typeof v.name === 'string').map(v => ({ id: v.id.slice(0, 40), name: v.name.slice(0, 40) }));
   const L = j.per.slice(0, PALMAX).map(c => { if (!c) return; const fa = figs(c.fa); if (!fa.length) return; const o = { id: /^\w{1,16}$/.test(c.id) && !ids.has(c.id) ? c.id : 'p' + uid(), n: tx(c.n, 24) || 'Personagem', x: nu(c.x, 0, -300, 300), y: nu(c.y, 0, -240, 240), d: nu(c.d, 90, -180, 180), t: nu(c.t, 100, 5, 500), v: c.v !== false, r: 'ltn'.includes(c.r) && c.r ? c.r : 'l', fa, fi: nu(c.fi, 0, 0, fa.length - 1) | 0, b: c.b?.blocks ? c.b : est([], b('p_band')) }; ids.add(o.id); return o; }).filter(Boolean);
+  const ia = IA.limpa(j.ia); if (ia) p.ia = ia;
   if (L.length || !j.per.length) p.per = L.length ? L : p.per; return p;
 }
 
@@ -77,11 +78,11 @@ const Palco = {
     if (!so) { g.globalAlpha = 1 - lim(i.ef.fan, 0, 100) / 100; if (i.ef.cor || i.ef.bri) g.filter = `hue-rotate(${i.ef.cor * 1.8}deg) brightness(${lim(100 + i.ef.bri, 0, 250)}%)`; }
     g.drawImage(o.im, -o.w * k / 2, -o.h * k / 2, o.w * k, o.h * k); g.restore();
   },
-  fundo(g) { const f = P.palco.fu[this.R ? this.R.fi : P.palco.fi] || P.palco.fu[0], o = this.img(f.s, true); g.fillStyle = '#fff'; g.fillRect(0, 0, 480, 360); if (o.ok) { const k = Math.max(480 / o.w, 360 / o.h); g.drawImage(o.im, 240 - o.w * k / 2, 180 - o.h * k / 2, o.w * k, o.h * k); } if (this.R) g.drawImage(this.R.pen, 0, 0, 480, 360); },
+  fundo(g) { const f = P.palco.fu[this.R ? this.R.fi : P.palco.fi] || P.palco.fu[0], o = this.img(f.s, true); g.fillStyle = '#fff'; g.fillRect(0, 0, 480, 360); if (o.ok) { const k = Math.max(480 / o.w, 360 / o.h); g.drawImage(o.im, 240 - o.w * k / 2, 180 - o.h * k / 2, o.w * k, o.h * k); } IA.fundo(g); if (this.R) g.drawImage(this.R.pen, 0, 0, 480, 360); },
   meia(i) { const o = this.img((i.m.fa[i.fi] || i.m.fa[0]).s), k = i.t / 200; let w = (o.w || 40) * k, h = (o.h || 40) * k; if (i.r === 't') { const a = (i.d - 90) * Math.PI / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)); [w, h] = [w * c + h * s, w * s + h * c]; } return [w, h]; },
   pinta() { if (!P?.palco.on || this.rq) return; if (sim) return this.desenha(); this.rq = requestAnimationFrame(() => { this.rq = 0; this.desenha(); }); },
   desenha() {
-    const c = $('pcv'); if (!c || !P.palco.on) return; const g = c.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); this.fundo(g); const L = this.lista(); for (const i of L) if (i.v) this.bicho(g, i);
+    const c = $('pcv'); if (!c || !P.palco.on) return; const g = c.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); this.fundo(g); IA.pontos(g); const L = this.lista(); for (const i of L) if (i.v) this.bicho(g, i);
     if (!this.R) { const i = L.find(i => i.m === eu()); if (i) { const [w, h] = this.meia(i); g.strokeStyle = '#2f7bff'; g.lineWidth = 1.5; g.setLineDash([5, 4]); g.strokeRect(LP + i.x - w - 3, AP_ - i.y - h - 3, w * 2 + 6, h * 2 + 6); g.setLineDash([]); } }
     for (const i of L) if (i.v && i.fala) this.balao(g, i);
     if (this.R) { let y = 8; for (const id of this.R.mon) { const v = P.palco.vars.find(v => v.id === id); if (!v) continue; g.font = '600 13px Barlow, sans-serif'; const a = v.name, z = txt_(this.R.va[id] ?? 0), wa = g.measureText(a).width, wz = Math.max(26, g.measureText(z).width + 12); g.fillStyle = '#ffffffee'; g.strokeStyle = '#9db9e6'; g.lineWidth = 1; g.beginPath(); g.roundRect(8, y, wa + wz + 20, 24, 6); g.fill(); g.stroke(); g.fillStyle = '#0c1f42'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(a, 15, y + 12.5); g.fillStyle = '#1456c4'; g.beginPath(); g.roundRect(20 + wa, y + 3, wz, 18, 4); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(z, 20 + wa + wz / 2, y + 12.5); y += 28; } }
@@ -110,17 +111,18 @@ const Palco = {
   comeca() {
     const pen = Object.assign(document.createElement('canvas'), { width: 960, height: 720 }); pen.getContext('2d').setTransform(2, 0, 0, 2, 0, 0);
     this.R = { inst: P.palco.per.map(c => this.inst(c)), th: [], va: Object.fromEntries(P.palco.vars.map(v => [v.id, 0])), mon: [], fi: P.palco.fi, t: 0, cro: 0, pen, tec: new Set(), mx: 0, my: 0, md: false, resp: '', ac: 0, ql: new Map(), bt: {}, ge: '', vivo: true };
-    this.recolhe(); if (Elo.pronta && this.usaPlaca()) this.R.falta = PlacaR.pede(); else this.dispara(b => b.type === 'p_band'); $('ppg').classList.add('on');
+    this.recolhe(); this.R.ia = IA.comeca(this.R); if (Elo.pronta && this.usaPlaca()) this.R.falta = PlacaR.pede(); else if (!this.R.ia) this.dispara(b => b.type === 'p_band'); $('ppg').classList.add('on');
   },
-  para() { if (!this.R) return; this.R.vivo = false; this.R.th = []; PlacaR.para(); for (const i of this.R.inst) i.fala = null; $('ppg').classList.remove('on'); this.fecha(); this.pinta(); }, // a cena final continua no palco
+  para() { if (!this.R) return; this.R.vivo = false; this.R.th = []; PlacaR.para(); IA.para(); for (const i of this.R.inst) i.fala = null; $('ppg').classList.remove('on'); this.fecha(); this.pinta(); }, // a cena final continua no palco
   solta() { if (this.R && !this.R.vivo) { this.R = null; this.pinta(); } },
   tops(i) { return i.m.b?.blocks?.blocks || []; },
   dispara(f, i, re = true) { const R = this.R, n = []; for (const k of i ? [i] : [...R.inst]) for (const b of this.tops(k)) if (f(b, k)) { const v = R.th.find(t => t.top === b && t.i === k); if (v) { if (!re) continue; v.fim = true; } const th = { top: b, i: k }; th.g = this.corre(ent(b, 'DO'), k, th); R.th.push(th); n.push(th); } return n; },
   quadro(dt) { const R = this.R; if (!R?.vivo) return; R.ac = Math.min(R.ac + dt, .1); while (R.ac >= 1 / 30 && R.vivo) { R.ac -= 1 / 30; this.passo(); } this.desenha(); },
   passo() {
-    const R = this.R; R.t += 1 / 30; R.cro += 1 / 30;
+    const R = this.R; if (R.ia) { if (!IA.ok) return; R.ia = false; if (!R.falta) this.dispara(b => b.type === 'p_band'); } R.t += 1 / 30; R.cro += 1 / 30;
     if (R.falta) { if (R.falta.every(k => Elo.val[k] !== undefined) || R.t > (R.falta.some(k => /^[th]\d/.test(k)) ? 4 : 1.5)) { R.falta = null; R.t = R.cro = 0; this.dispara(b => b.type === 'p_band'); } return; } // espera as primeiras leituras da placa real
     const pl = Elo.pronta ? Elo.tipo === 'mb' && this.placa() : sim?.bt && PlacaV; if (pl) { const q = pl.botoes(), B = { A: !!q.A && !q.B, B: !!q.B && !q.A, AB: !!(q.A && q.B) }; for (const k in B) { if (B[k] && !R.bt[k]) this.dispara(b => b.type === 'p_bot' && fld(b, 'B') === k); R.bt[k] = B[k]; } const g = pl.gestoAgora(); if (g !== R.ge) { R.ge = g; if (g) this.dispara(b => b.type === 'p_gesto' && fld(b, 'G') === g); } }
+    IA.passo(R);
     for (const i of R.inst) for (const b of this.tops(i)) if (b.type === 'p_quando') { const k = b.id + '|' + R.inst.indexOf(i), v = this.tenta(() => this.sim_(b, 'C', i)); if (v && !R.ql.get(k)) this.dispara(x => x === b, i, false); R.ql.set(k, v); }
     for (let k = 0; k < R.th.length && k < 600; k++) { const t = R.th[k]; if (t.fim || !R.vivo) continue; // quem começa por mensagem já anda neste quadro
       try { if (t.g.next().done) t.fim = true; } catch (e) { t.fim = true; this.erro(e); } } R.th = R.th.filter(t => !t.fim);
@@ -131,7 +133,7 @@ const Palco = {
   v(b, k, i) { const x = ent(b, k); return x ? this.val(x, i) : 0; }, nv(b, k, i) { return num_(this.v(b, k, i)); }, tv(b, k, i) { const x = ent(b, k); return x ? txt_(this.val(x, i)) : ''; }, sim_(b, k, i) { const v = this.v(b, k, i); return !!v && v !== '0'; },
   alvo(a, i) { const R = this.R; return a === '!' ? [R.mx, R.my] : a === '?' ? [Math.round(Math.random() * 440 - 220), Math.round(Math.random() * 320 - 160)] : (j => j && [j.x, j.y])(R.inst.find(j => j.m.id === a)); },
   val(b, i) {
-    const R = this.R, f = k => fld(b, k), n = k => this.nv(b, k, i);
+    const R = this.R, f = k => fld(b, k), n = k => this.nv(b, k, i); if (b.type.startsWith('ia_')) return IA.val(b);
     switch (b.type) {
       case 'num': return num_(f('N')); case 'txt': return String(f('T') ?? ''); case 'variables_get': return R.va[f('VAR')] ?? 0; case 'math_number': return num_(f('NUM'));
       case 'conta': { const x = n('A'), y = n('B'); return f('O') === '+' ? x + y : f('O') === '-' ? x - y : f('O') === '*' ? x * y : y ? x / y : 0; }
@@ -156,7 +158,7 @@ const Palco = {
   *espera(s) { const fim = this.R.t + s - 1e-6; do yield; while (this.R.t < fim); },
   *corre(b, i, th) { for (; b; b = b.next?.block) yield* this.faz(b, i, th); },
   *faz(b, i, th) {
-    const R = this.R, f = k => fld(b, k), n = k => this.nv(b, k, i), t = k => this.tv(b, k, i), dentro = k => this.corre(ent(b, k), i, th);
+    const R = this.R, f = k => fld(b, k), n = k => this.nv(b, k, i), t = k => this.tv(b, k, i), dentro = k => this.corre(ent(b, k), i, th); if (b.type.startsWith('ia_')) { yield* IA.faz(b, i); return; }
     switch (b.type) {
       case 'variables_set': R.va[f('VAR')] = this.v(b, 'VALUE', i); return; case 'math_change': R.va[f('VAR')] = num_(R.va[f('VAR')]) + n('DELTA'); return; case 'p_vmo': if (!R.mon.includes(f('VAR'))) R.mon.push(f('VAR')); return; case 'p_ves': R.mon = R.mon.filter(x => x !== f('VAR')); return;
       case 'p_esp': yield* this.espera(n('S')); return; case 'p_semp': for (;;) { yield* dentro('DO'); yield; } case 'repetir': for (let k = Math.round(n('N')); k > 0; k--) { yield* dentro('DO'); yield; } return; case 'p_ate': while (!this.sim_(b, 'C', i)) { yield* dentro('DO'); yield; } return; case 'enquanto': while (this.sim_(b, 'C', i)) { yield* dentro('DO'); yield; } return; case 'p_espa': while (!this.sim_(b, 'C', i)) yield; return;
@@ -213,14 +215,14 @@ Object.assign(Palco, {
     const cats = {}, poe = (c, tp, args, campos) => { const inputs = {}; for (const a of args) if (a && 'e' in a) inputs[a.k] = { shadow: typeof a.e === 'string' ? { type: 'txt', fields: { T: a.e } } : { type: 'num', fields: { N: a.e } } }; (cats[c] ??= []).push({ kind: 'block', type: tp, inputs, ...(campos && { fields: campos }) }); };
     for (const [tp, d] of Object.entries(PB)) if (d[0] !== 'Variáveis' && (!d[4] || d[4] === fam)) poe(d[0], tp, d[2]);
     for (const c in PBL) for (const tp of PBL[c]) { const fm = BL[tp][0]; if (fm === 'ard' && fam !== 'ard' || fm === 'mb' && fam !== 'mb' || fm === 'rbit' && !rb) continue; poe(c, tp, BL[tp][3], Blocos.campos(tp, fam)); }
-    return { kind: 'categoryToolbox', contents: Object.keys(CATP).filter(c => cats[c] || c === 'Variáveis').map(c => c === 'Variáveis' ? { kind: 'category', name: c, colour: CATP[c], custom: 'PVAR' } : { kind: 'category', name: c, colour: CATP[c], contents: cats[c] }) };
+    return { kind: 'categoryToolbox', contents: Object.keys(CATP).filter(c => cats[c] || c === 'Variáveis').map(c => c === 'Variáveis' ? { kind: 'category', name: c, colour: CATP[c], custom: 'PVAR' } : { kind: 'category', name: c, colour: CATP[c], contents: c === 'Inteligência artificial' ? [{ kind: 'button', text: 'Treinar minha IA', callbackkey: 'treinaIA' }, ...cats[c]] : cats[c] }) };
   },
   blocos(forca) { // abre os blocos do personagem escolhido
     if (!P.palco.on) return; const c = eu(), f = familia(), rb = placa()?.t === 'rbit', ch = f + rb; this.sel = c.id; $('pqn').innerHTML = `<img src="${figSrc(c.fa[c.fi].s)}" alt=""> Blocos de <b>${esc(c.n)}</b>`;
     if (!Blocos.ok()) { $('pb').innerHTML = '<p style="padding:16px">O editor de blocos não carregou. Confira a internet e recarregue a página.</p>'; return; }
     Blocos.define(); this.define(); if (Blocos.fam !== f) Blocos.fam = f;
     if (!this.ws) {
-      this.ws = Blockly.inject($('pb'), { ...Blocos.opcoes(), toolbox: this.caixa(f, rb) }); this.ch = ch; this.ws.registerToolboxCategoryCallback('PVAR', ws => { const l = Blockly.Variables.flyoutCategory(ws); if (ws.getAllVariables().length) { const v = ws.getAllVariables().at(-1); for (const t of ['p_vmo', 'p_ves']) { const e = Blockly.utils.xml.textToDom(`<block type="${t}" gap="12"></block>`), q = Blockly.utils.xml.createElement('field'); q.setAttribute('name', 'VAR'); q.setAttribute('id', v.getId()); q.textContent = v.name; e.append(q); l.push(e); } } return l; });
+      this.ws = Blockly.inject($('pb'), { ...Blocos.opcoes(), toolbox: this.caixa(f, rb) }); this.ch = ch; this.ws.registerButtonCallback('treinaIA', () => IA.treina()); this.ws.registerToolboxCategoryCallback('PVAR', ws => { const l = Blockly.Variables.flyoutCategory(ws); if (ws.getAllVariables().length) { const v = ws.getAllVariables().at(-1); for (const t of ['p_vmo', 'p_ves']) { const e = Blockly.utils.xml.textToDom(`<block type="${t}" gap="12"></block>`), q = Blockly.utils.xml.createElement('field'); q.setAttribute('name', 'VAR'); q.setAttribute('id', v.getId()); q.textContent = v.name; e.append(q); l.push(e); } } return l; });
       this.ws.addChangeListener(ev => { if (ev.isUiEvent || this.mudo || ev.type === 'finished_loading') return; clearTimeout(this.tm); this.tm = setTimeout(() => this.salva(), 120); }); Mochila.prende(this.ws);
     } else if (this.ch !== ch) { this.ws.updateToolbox(this.caixa(f, rb)); this.ch = ch; }
     if (!forca && this.aberto === c.b) return; this.recolhe(); this.mudo = true; this.dono = c; this.aberto = c.b;
