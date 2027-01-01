@@ -43,9 +43,10 @@ const pacote_ = r => { // endereço da imagem, ou nada enquanto o pacote não ch
   const [p, i] = r.split(':'); if (Array.isArray(PACS[p])) return PACS[p][i]; if (PACS[p] === undefined) { PACS[p] = 0; const e = document.createElement('script'); e.src = `kit/${p}.js`; e.onload = () => { if (Array.isArray(PACS[p])) Palco.chegou(); }; e.onerror = () => { e.remove(); setTimeout(() => { delete PACS[p]; }, 4000); }; document.head.append(e); }
 };
 const figura = (s, cena) => { // devolve { src, w, h } de um desenho da biblioteca ou de uma imagem enviada
-  if (s.startsWith('data:')) return { src: s, w: 0, h: 0 }; const [k, i] = s.split('/'), q = cena ? { w: 480, h: 360, d: (CENA[k] || CENA.branco)[1] } : (() => { const p = PERS[k] || PERS.robo, c = p.c[i] || p.c[0]; return { ...p, d: c[1], w: c[2] || p.w, h: c[3] || p.h }; })();
+  if (s.startsWith('data:')) { const t = s.slice(-9).match(/#(\d+)x(\d+)$/); return { src: t ? s.slice(0, s.lastIndexOf('#')) : s, w: t ? +t[1] : 0, h: t ? +t[2] : 0 }; } // #largura x altura: desenho feito no editor
+  const [k, i] = s.split('/'), q = cena ? { w: 480, h: 360, d: (CENA[k] || CENA.branco)[1] } : (() => { const p = PERS[k] || PERS.robo, c = p.c[i] || p.c[0]; return { ...p, d: c[1], w: c[2] || p.w, h: c[3] || p.h }; })();
   if (/^\w+:\d+$/.test(q.d)) { const u = pacote_(q.d); return { src: u || VAZIA, w: q.w, h: q.h, falta: !u }; }
   if (q.img) return { src: q.d, w: q.w, h: q.h }; return { svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${q.w} ${q.h}" width="${q.w * 3}" height="${q.h * 3}">${q.d}</svg>`, w: q.w, h: q.h };
 };
 const figSrc = (s, cena) => { const f = figura(s, cena); return f.src || 'data:image/svg+xml,' + encodeURIComponent(f.svg); };
-const figOk = (s, cena) => typeof s === 'string' && (cena ? Object.hasOwn(CENA, s) : (([k, i]) => Object.hasOwn(PERS, k) && !!PERS[k].c[i])(s.split('/')) || /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]{20,600000}$/.test(s)) || typeof s === 'string' && cena && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]{20,600000}$/.test(s);
+const figOk = (s, cena) => typeof s === 'string' && (cena ? Object.hasOwn(CENA, s) : (([k, i]) => Object.hasOwn(PERS, k) && !!PERS[k].c[i])(s.split('/')) || /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]{20,600000}(#\d{1,3}x\d{1,3})?$/.test(s)) || typeof s === 'string' && cena && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]{20,600000}(#\d{1,3}x\d{1,3})?$/.test(s);

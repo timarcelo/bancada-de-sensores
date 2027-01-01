@@ -185,7 +185,7 @@ const Blocos = {
     return { kind: 'categoryToolbox', contents: [...Object.keys(CATC).filter(c => cats[c]).map(c => ({ kind: 'category', name: c, colour: CATC[c], contents: cats[c] })), { kind: 'category', name: 'Variáveis', colour: '#c0392b', custom: 'VARIABLE' }] };
   },
   opcoes() {
-    const escuro = getComputedStyle(document.body).colorScheme === 'dark' || matchMedia('(prefers-color-scheme:dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark';
+    const escuro = false; // a área dos blocos fica sempre clara, mesmo com o computador no modo escuro
     const tema = Blockly.Theme.defineTheme('azul' + (escuro ? 'n' : 'd'), { name: 'azul' + (escuro ? 'n' : 'd'), base: Blockly.Themes.Zelos || Blockly.Themes.Classic, fontStyle: { family: 'Barlow, sans-serif', size: 12 }, startHats: true, componentStyles: escuro ? { workspaceBackgroundColour: '#0a1426', toolboxBackgroundColour: '#16253f', toolboxForegroundColour: '#eef4ff', flyoutBackgroundColour: '#1d3154', flyoutForegroundColour: '#eef4ff', scrollbarColour: '#4b6594' } : { workspaceBackgroundColour: '#ffffff', toolboxBackgroundColour: '#e3edfc', toolboxForegroundColour: '#0c1f42', flyoutBackgroundColour: '#d3e2fa', flyoutForegroundColour: '#0c1f42', scrollbarColour: '#9db9e6' } });
     return { renderer: 'zelos', theme: tema, sounds: false, trashcan: false, media: './', zoom: { controls: false, wheel: true, pinch: true, startScale: .72, minScale: .35, maxScale: 1.6 }, move: { scrollbars: true, drag: true, wheel: false }, grid: { spacing: 24, length: 2, colour: escuro ? '#22365a' : '#d5e2f6', snap: false } };
   },
