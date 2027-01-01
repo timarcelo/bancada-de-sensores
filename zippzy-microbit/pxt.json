@@ -1,0 +1,31 @@
+{
+    "name": "zippzy-conexao",
+    "version": "1.1.0",
+    "description": "Conexao do Palco com a micro:bit V2, por USB e Bluetooth",
+    "dependencies": {
+        "core": "*",
+        "bluetooth": "*",
+        "microphone": "*"
+    },
+    "files": [
+        "conexao.ts",
+        "main.blocks",
+        "main.ts",
+        "README.md"
+    ],
+    "testFiles": [],
+    "yotta": {
+        "config": {
+            "microbit-dal": {
+                "bluetooth": {
+                    "open": 1,
+                    "whitelist": 0,
+                    "security_level": null
+                }
+            }
+        }
+    },
+    "supportedTargets": [
+        "microbit"
+    ]
+}
