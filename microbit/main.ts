@@ -19,7 +19,7 @@ let bufUSB = ""
 let bufBT = ""
 let pca = false
 let lcd = 0
-let fita: neopixel.Strip = null
+let fita: Buffer = null
 
 function pino(n: number) {
     return NUM.indexOf(n)
@@ -57,6 +57,17 @@ function motor(m: number, v: number) {
     const k = Math.min(4095, Math.abs(v) * 16)
     canal((m - 1) * 2, v > 0 ? k : 0)
     canal((m - 1) * 2 + 1, v < 0 ? k : 0)
+}
+
+// ---------- LEDs RGB da Robotbit (P16, ordem verde, vermelho, azul) ----------
+function rgb(i: number, cor: number) {
+    if (!fita) fita = pins.createBuffer(12)
+    for (let k = 0; k < 4; k++) if (i < 0 || i == k) {
+        fita[k * 3] = (cor >> 8) & 255
+        fita[k * 3 + 1] = (cor >> 16) & 255
+        fita[k * 3 + 2] = cor & 255
+    }
+    light.sendWS2812Buffer(fita, DigitalPin.P16)
 }
 
 // ---------- LCD I2C ----------
@@ -111,7 +122,7 @@ function paraTudo() {
         pins.digitalReadPin(DIG[i])
     }
     if (pca) for (let c = 0; c < 16; c++) canal(c, 0)
-    if (fita) fita.showColor(0)
+    if (fita) rgb(-1, 0)
     music.stopAllSounds()
     lerD = []
     lerA = []
@@ -161,14 +172,8 @@ function executa(l: string) {
     else if (c == "E") texto(l.substr(2))
     else if (c == "R") motor(a, b)
     else if (c == "G") canal(a + 7, Math.idiv((b * 10 + 600) * 4096, 20000))
-    else if (c == "P") {
-        if (!fita) fita = neopixel.create(DigitalPin.P16, 4, NeoPixelMode.RGB)
-        if (a < 0) fita.showColor(b)
-        else {
-            fita.setPixelColor(a, b)
-            fita.show()
-        }
-    } else if (c == "C") {
+    else if (c == "P") rgb(a, b)
+    else if (c == "C") {
         lcdInicia()
         lcdEnvia(1, 0)
         basic.pause(2)
