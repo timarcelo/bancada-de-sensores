@@ -116,6 +116,7 @@ const EX = {
     wires: [fio('u:8', 'c1:1', 4), fio('c1:2', 'u:GND.3', 1), fio('g:+', 'c2:2', 0), fio('c2:1', 'u:5V', 0), fio('g:−', 'u:GND.2', 1), fio('u:13', 'q:2', 2), fio('q:1', 'd:Ânodo (+)', 2), fio('d:Cátodo (−)', 'u:GND.1', 1)],
     b: est([], b('iniciar', {}, { DO: [b('dig_esc', { P: '8', V: '1' })] }), b('sempre', {}, { DO: [b('dig_esc', { P: '13', V: '1' }), b('esperar', {}, { T: 300 }), b('dig_esc', { P: '13', V: '0' }), b('esperar', {}, { T: 300 })] }))
   })],
+  limpa: ['Limpar a memória (micro:bit)', () => ({ comps: [cp('m', 'micro', 0, 0)], wires: [], b: est([], b('iniciar', {}, { DO: [b('limpa_t'), b('icone', { I: 'Yes' }), b('esperar', {}, { T: 1000 }), b('limpa_t')] })) })],
   dado: ['Dado eletrônico (micro:bit)', () => ({ comps: [cp('m', 'micro', 0, 0)], wires: [], b: est(['sorteado'], b('iniciar', {}, { DO: [b('icone', { I: 'Heart' })] }), b('ao_gesto', { G: 'Shake' }, { DO: [vs('sorteado', b('sorteio', {}, { A: 1, B: 6 })), b('numero_t', {}, { V: vg('sorteado') }), b('nota', { N: '440' }, { T: 150 })] }), b('ao_botao', { B: 'A' }, { DO: [b('texto_t', {}, { V: 'Agite!' })] })) })],
   luz: ['Luz automática (Arduino)', () => ({
     comps: [cp('u', 'uno', 20, 0), cp('p', 'proto', 0, -240), cp('l', 'sen', 40, -260, { def: 'luz', x: 700 }), cp('r', 'res', 100, -170, { r: 10000 }), cp('q', 'res', 170, -110, { r: 220 }), cp('d', 'led', 210, -160, { cor: 'amarelo' })],

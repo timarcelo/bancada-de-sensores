@@ -48,7 +48,7 @@ const Envio = {
   },
   monta(sem) { if (Blocos.tm) Blocos.salva(); const q = projetoMB(P.code.mb || '', 'simulador', sem); return Fabrica.confere(q); },
   bib() { return this.carga ??= Promise.all([import(BIBMB + 'usb/index.js/+esm'), import(BIBMB + 'universal-hex/index.js/+esm')]).catch(e => { this.carga = null; throw Error('rede'); }); },
-  trava(v) { this.ocupado = v; for (const i of ['evai', 'ehex', 'cogr']) $(i).disabled = v || i !== 'ehex' && !navigator.usb; },
+  trava(v) { this.ocupado = v; for (const i of ['evai', 'ehex', 'cogr', 'elim']) $(i).disabled = v || i !== 'ehex' && !navigator.usb; },
   async grava(faz, pronto) {
     if (this.ocupado) return; this.trava(true);
     try {
@@ -77,6 +77,7 @@ const Envio = {
       if (mb && navigator.usb && !dentro) this.bib().catch(() => { }); $('denv').showModal();
     };
     $('evai').onclick = () => this.grava(s => this.monta(s), 'Pronto! O programa está na micro:bit e funciona mesmo sem o computador.'); $('ehex').onclick = () => this.baixa();
+    $('elim').onclick = () => this.grava(s => Fabrica.hex(projetoMB('basic.clearScreen()\nbasic.showIcon(IconNames.Yes)\nbasic.pause(1000)\nbasic.clearScreen()\n', 'simulador', s)), 'Pronto! A placa está limpa: mostrou um “certo” e apagou a tela.');
     $('cogr').onclick = () => { this.eco = $('coe'); this.grava(async s => Fabrica.hex(await this.conexao(s)), 'Pronto! Quando aparecer o rostinho feliz, clique em “Conectar por USB” ou “por Bluetooth”.').finally(() => { this.eco = null; }); };
     $('ecop').onclick = async () => { if (Blocos.tm) Blocos.salva(); try { await navigator.clipboard.writeText(P.code.ard); this.diz('Código copiado. Cole na IDE do Arduino e clique em Carregar.'); } catch { this.diz('Não consegui copiar. Use o botão de baixar.', 1); } };
     $('eino').onclick = () => { if (Blocos.tm) Blocos.salva(); const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([P.code.ard], { type: 'text/plain' })), download: 'programa.ino' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); this.diz('Arquivo baixado. Abra na IDE do Arduino e clique em Carregar.'); };
