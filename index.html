@@ -144,7 +144,7 @@ body.pgr #palcoA{position:fixed;inset:0;z-index:30;border:0}body.pgr #pab{displa
 <div id="coard"><div class="cx"><h3>1. Grave o programa de conexão (só na primeira vez)</h3><p>Copie, cole na IDE do Arduino e clique em Carregar. Se o HC-05 estiver ligado, solte os fios dos pinos 0 e 1 antes de gravar.</p><div class="row" style="margin:0"><button type="button" id="coc">Copiar programa</button><button type="button" id="cob">Baixar .ino</button></div></div>
 <div class="cx"><h3>2. Conecte</h3><p>Feche a IDE do Arduino, clique no botão e escolha a porta da placa.</p><div class="row" style="margin:0"><button type="button" class="pri" id="cou1">Conectar por USB</button><button type="button" class="pri" id="cohc">Conectar pelo HC-05</button></div>
 <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Como ligar o HC-05</summary><ol style="margin-top:8px"><li>VCC no 5V e GND no GND.</li><li>TXD do HC-05 no pino 0 (RX) do Arduino.</li><li>RXD do HC-05 no pino 1 (TX), passando por um divisor: resistor de 1 kΩ entre o pino 1 e o RXD, e 2 kΩ entre o RXD e o GND. O RXD trabalha com 3,3 V.</li><li>Nas configurações de Bluetooth do aparelho, pareie o HC-05. A senha costuma ser 1234 ou 0000.</li><li>O cabo USB pode ficar só para alimentar a placa. Não use USB e HC-05 para conversar ao mesmo tempo.</li></ol></details></div></div>
-<div id="comb" hidden><div class="cx"><h3>1. Grave o programa de conexão (só na primeira vez)</h3><p>O link abre o programa pronto no MakeCode. Ligue a micro:bit no cabo USB e clique em Download. Ela mostra um rostinho feliz quando está pronta.</p><a class="bt" target="_blank" rel="noopener" href="https://makecode.microbit.org/#pub:https://github.com/timarcelo/bancada-de-sensores/palco-microbit">Abrir no MakeCode</a></div>
+<div id="comb" hidden><div class="cx"><h3>1. Grave o programa de conexão (só na primeira vez)</h3><p>O link abre o programa pronto no MakeCode. A área dos blocos aparece vazia mesmo: o programa está lá dentro. Ligue a micro:bit no cabo USB e clique em <b>Baixar</b>. Ela mostra um rostinho feliz quando está pronta.</p><a class="bt" target="_blank" rel="noopener" href="https://makecode.microbit.org/#pub:https://github.com/timarcelo/bancada-de-sensores/palco-microbit">Abrir no MakeCode</a></div>
 <div class="cx"><h3>2. Conecte</h3><p>Por Bluetooth não precisa parear: clique no botão e escolha “BBC micro:bit”.</p><div class="row" style="margin:0"><button type="button" class="pri" id="cou2">Conectar por USB</button><button type="button" class="pri" id="coble">Conectar por Bluetooth</button></div></div></div>
 <p id="coe" role="status" style="font-weight:600;min-height:24px"></p><div class="row" style="margin:0"><button type="button" id="cot" hidden>Testar a placa</button><button type="button" id="cod" hidden>Desconectar</button></div></div></dialog>
 <dialog id="dbib" aria-labelledby="dbh"><div class="dh"><h2 id="dbh"></h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><div class="row" id="dbg" role="group" aria-label="Categoria" style="margin-top:0"></div><div id="dbl"></div><p id="dbm" role="alert" style="color:var(--red);font-weight:600;min-height:24px;margin:8px 0"></p><label class="f" style="margin:0">Ou usar uma imagem sua<input type="file" id="dbf" accept="image/png,image/jpeg,image/webp"></label></div></dialog>
@@ -182,15 +182,15 @@ dialog::backdrop{background:#000a}
 <dialog id="per" style="max-width:440px"><form id="perf" style="padding:20px"><p id="perm" style="margin:0 0 12px;font-weight:600"></p><input id="peri" maxlength="24" aria-label="Resposta" autocomplete="off"><div class="row" style="margin-bottom:0"><button class="pri">Continuar</button><button type="button" data-close>Cancelar</button></div></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/blockly.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/msg/pt-br.js"></script>
-<script src="compilador.js?v=2701011030"></script>
-<script src="simulador.js?v=2701011030"></script>
-<script src="microbit.js?v=2701011030"></script>
-<script src="kit.js?v=2701011030"></script>
-<script src="blocos.js?v=2701011030"></script>
-<script src="zippzy.js?v=2701011030"></script>
-<script src="figuras.js?v=2701011030"></script>
-<script src="atores.js?v=2701011030"></script>
-<script src="palco.js?v=2701011030"></script>
-<script src="conexao.js?v=2701011030"></script>
-<script src="app.js?v=2701011030"></script>
+<script src="compilador.js?v=2701011037"></script>
+<script src="simulador.js?v=2701011037"></script>
+<script src="microbit.js?v=2701011037"></script>
+<script src="kit.js?v=2701011037"></script>
+<script src="blocos.js?v=2701011037"></script>
+<script src="zippzy.js?v=2701011037"></script>
+<script src="figuras.js?v=2701011037"></script>
+<script src="atores.js?v=2701011037"></script>
+<script src="palco.js?v=2701011037"></script>
+<script src="conexao.js?v=2701011037"></script>
+<script src="app.js?v=2701011037"></script>
 </body></html>
