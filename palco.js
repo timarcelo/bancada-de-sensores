@@ -106,7 +106,7 @@ const Palco = {
   comeca() {
     const pen = Object.assign(document.createElement('canvas'), { width: 960, height: 720 }); pen.getContext('2d').setTransform(2, 0, 0, 2, 0, 0);
     this.R = { inst: P.palco.per.map(c => this.inst(c)), th: [], va: Object.fromEntries(P.palco.vars.map(v => [v.id, 0])), mon: [], fi: P.palco.fi, t: 0, cro: 0, pen, tec: new Set(), mx: 0, my: 0, md: false, resp: '', ac: 0, ql: new Map(), bt: {}, ge: '', vivo: true };
-    this.dispara(b => b.type === 'p_band'); $('ppg').classList.add('on');
+    this.recolhe(); this.dispara(b => b.type === 'p_band'); $('ppg').classList.add('on');
   },
   para() { if (!this.R) return; this.R.vivo = false; this.R.th = []; for (const i of this.R.inst) i.fala = null; $('ppg').classList.remove('on'); this.fecha(); this.pinta(); }, // a cena final continua no palco
   solta() { if (this.R && !this.R.vivo) { this.R = null; this.pinta(); } },
@@ -217,10 +217,11 @@ Object.assign(Palco, {
       this.ws = Blockly.inject($('pb'), { ...Blocos.opcoes(), toolbox: this.caixa(f, rb) }); this.ch = ch; this.ws.registerToolboxCategoryCallback('PVAR', ws => { const l = Blockly.Variables.flyoutCategory(ws); if (ws.getAllVariables().length) { const v = ws.getAllVariables().at(-1); for (const t of ['p_vmo', 'p_ves']) { const e = Blockly.utils.xml.textToDom(`<block type="${t}" gap="12"></block>`), q = Blockly.utils.xml.createElement('field'); q.setAttribute('name', 'VAR'); q.setAttribute('id', v.getId()); q.textContent = v.name; e.append(q); l.push(e); } } return l; });
       this.ws.addChangeListener(ev => { if (ev.isUiEvent || this.mudo || ev.type === 'finished_loading') return; clearTimeout(this.tm); this.tm = setTimeout(() => this.salva(), 120); });
     } else if (this.ch !== ch) { this.ws.updateToolbox(this.caixa(f, rb)); this.ch = ch; }
-    if (!forca && this.aberto === c.b) return; this.mudo = true; this.dono = c; this.aberto = c.b;
+    if (!forca && this.aberto === c.b) return; this.recolhe(); this.mudo = true; this.dono = c; this.aberto = c.b;
     try { this.ws.clear(); Blockly.serialization.workspaces.load({ ...c.b, variables: P.palco.vars.map(v => ({ ...v })) }, this.ws); } catch (e) { console.error(e); avisoApp('Alguns blocos não puderam ser abertos.'); }
-    const d = this.dono; setTimeout(() => { if (this.dono !== d) return; this.mudo = false; this.ws.clearUndo(); Blocos.fam = familia(); Blockly.svgResize(this.ws); }, 150); Blockly.svgResize(this.ws);
+    const d = this.dono; setTimeout(() => { if (this.dono !== d) return; this.mudo = false; this.ws.clearUndo(); if (this.s0) this.ws.scroll(...this.s0); else this.s0 = [this.ws.scrollX, this.ws.scrollY]; Blocos.fam = familia(); Blockly.svgResize(this.ws); }, 150); Blockly.svgResize(this.ws);
   },
+  recolhe() { if (this.ws) { Blockly.hideChaff?.(); this.ws.getToolbox()?.clearSelection?.(); } }, // fecha a lista de blocos aberta
   salva() { clearTimeout(this.tm); this.tm = 0; if (!this.ws || this.mudo || !this.dono || !P.palco.per.includes(this.dono)) return; if (sim && this.R) para(); this.solta(); const j = Blockly.serialization.workspaces.save(this.ws), v = j.variables || []; delete j.variables; this.dono.b = this.aberto = j; const usa = JSON.stringify(P.palco.per.filter(c => c !== this.dono).map(c => c.b)); P.palco.vars = [...v.map(({ id, name }) => ({ id, name })), ...P.palco.vars.filter(o => !v.some(q => q.id === o.id) && usa.includes(JSON.stringify(o.id)))]; guarda(); this.teclas(); },
   ajusta() { if (this.ws && P.palco.on) Blockly.svgResize(this.ws); },
   // ---------- visão ----------
