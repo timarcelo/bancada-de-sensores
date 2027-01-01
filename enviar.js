@@ -9,14 +9,14 @@ const EXTS = [ // extensão de cada espaço de nomes que os blocos usam
   [/\bmakerbit\./, 'makerbit-ir-receiver', 'github:1010Technologies/pxt-makerbit-ir-receiver'], [/\bradio\./, 'radio', '*'], [/soundLevel|onSound/, 'microphone', '*']];
 // sem = versão da placa que não precisa ser compilada: mbdal é a V1 e mbcodal é a V2
 const projetoMB = (codigo, nome, sem = 'mbdal') => {
-  const dependencies = { core: '*' }; for (const [re, k, v] of EXTS) if (re.test(codigo)) dependencies[k] = v;
+  const dependencies = { core: '*' }; for (const [re, k, v] of EXTS) if (re.test(codigo)) dependencies[k] = v; if (dependencies.robotbit) delete dependencies.neopixel; // a da Robotbit já traz a dela
   return { text: { 'main.ts': codigo, 'main.blocks': '', 'README.md': ' ', 'pxt.json': JSON.stringify({ name: nome, description: '', dependencies, files: ['main.blocks', 'main.ts', 'README.md'], preferredEditor: 'tsprj', disablesVariants: [sem] }) } };
 };
 // compila um projeto do MakeCode e devolve o arquivo .hex
 const Fabrica = {
   log: () => { },
   // com erro no texto, o MakeCode entrega um programa vazio sem avisar: comparo com um que tem erro de propósito
-  async confere(projeto) { const h = await this.hex(projeto), r = await this.hex({ text: { ...projeto.text, 'main.ts': projeto.text['main.ts'] + '\nbasic.naoExiste()\n' } }); const a = h.split('\n'), b = r.split('\n'); this.muda = a.length === b.length ? a.reduce((s, l, i) => s + (l !== b[i]), 0) : 1e4; if (this.muda < 1) throw Error('codigo'); return h; },
+  async confere(projeto) { const h = await this.hex(projeto), r = await this.hex({ text: { ...projeto.text, 'main.ts': projeto.text['main.ts'] + '\nbasic.naoExiste()\n' } }); const a = h.split('\n'), b = r.split('\n'); this.muda = a.length === b.length ? a.reduce((s, l, i) => s + (l !== b[i]), 0) : 1e4; if (this.muda < 60) throw Error('codigo'); return h; // vazio x vazio muda só a assinatura, umas 16 linhas },
   hex(projeto, ms = 120000) {
     return new Promise((ok, ko) => {
       const f = document.createElement('iframe'); f.src = MKC + '/?controller=2&lang=pt-BR&nocookiebanner=1#editor'; f.title = 'MakeCode'; f.tabIndex = -1; f.inert = true; f.setAttribute('aria-hidden', 'true');
@@ -46,7 +46,7 @@ const Envio = {
     const pega = async n => { const r = await fetch('palco-microbit/' + n); if (!r.ok) throw Error('rede'); return r.text(); }, [cod, cfg] = await Promise.all([pega('conexao.ts'), pega('pxt.json')]), q = { ...JSON.parse(cfg), disablesVariants: [sem] };
     return { text: { 'conexao.ts': cod, 'main.ts': '\n', 'main.blocks': '', 'README.md': ' ', 'pxt.json': JSON.stringify(q) } };
   },
-  monta(sem) { if (Blocos.tm) Blocos.salva(); const q = projetoMB(P.code.mb || '', 'simulador', sem); return P.modo.mb === 'texto' ? Fabrica.confere(q) : Fabrica.hex(q); },
+  monta(sem) { if (Blocos.tm) Blocos.salva(); const q = projetoMB(P.code.mb || '', 'simulador', sem); return Fabrica.confere(q); },
   bib() { return this.carga ??= Promise.all([import(BIBMB + 'usb/index.js/+esm'), import(BIBMB + 'universal-hex/index.js/+esm')]).catch(e => { this.carga = null; throw Error('rede'); }); },
   trava(v) { this.ocupado = v; for (const i of ['evai', 'ehex', 'cogr']) $(i).disabled = v || i !== 'ehex' && !navigator.usb; },
   async grava(faz, pronto) {
