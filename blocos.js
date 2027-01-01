@@ -173,23 +173,28 @@ const Blocos = {
     B.dialog.setPrompt((m, d, cb) => pergunta('Nome da variável', d || '', cb)); B.dialog.setAlert((m, cb) => { avisoApp(m); cb?.(); }); B.dialog.setConfirm((m, cb) => cb(true));
     Object.assign(B.Msg, { NEW_VARIABLE: 'Criar variável…', NEW_VARIABLE_TITLE: 'Nome da variável:', VARIABLES_SET: 'definir %1 como %2', MATH_CHANGE_TITLE: 'somar %2 a %1', DELETE_BLOCK: 'Excluir bloco', DELETE_X_BLOCKS: 'Excluir %1 blocos', DUPLICATE_BLOCK: 'Duplicar', RENAME_VARIABLE: 'Renomear variável…', DELETE_VARIABLE: 'Excluir a variável “%1”', UNDO: 'Desfazer', REDO: 'Refazer', CLEAN_UP: 'Organizar blocos' });
   },
+  campos(tp, fam) { const mb = fam === 'mb'; return tp === 'led' || tp === 'led_pisca' ? { P: mb ? 'P1' : '13' } : tp === 'led_brilho' ? { P: mb ? 'P1' : '9' } : tp === 'led_rgb' ? mb ? { R: 'P0', G: 'P1', B: 'P2' } : { R: '9', G: '10', B: '11' } : tp === 'kp_init' ? KPP : tp === 'ir_ini' ? { P: fam === 'mb' ? 'P1' : '11' } : tp === 'bal_ini' ? { T: pinosDe(fam).d[1][1], K: pinosDe(fam).d[fam === 'mb' ? 2 : 0][1] } : tp === 'dist' ? { E: pinosDe(fam).d[1][1] } : /^ponte/.test(tp) ? { A: pinosDe(fam).w[1][1], B: pinosDe(fam).w[2][1] } : undefined; }, // pinos que fazem sentido ao tirar o bloco da lista
   caixa(fam, rb) {
     const cats = {}; for (const [tp, [fm, cat, , args]] of Object.entries(BL)) {
       if (fm === '-' || (fm === 'ard' && fam !== 'ard') || (fm === 'mb' && fam !== 'mb') || (fm === 'rbit' && !rb)) continue;
       const inputs = {}; for (const a of args) if (a && 'e' in a) inputs[a.k] = { shadow: typeof a.e === 'string' ? { type: 'txt', fields: { T: a.e } } : { type: 'num', fields: { N: a.e } } };
-      const mb = fam === 'mb', fields = tp === 'led' || tp === 'led_pisca' ? { P: mb ? 'P1' : '13' } : tp === 'led_brilho' ? { P: mb ? 'P1' : '9' } : tp === 'led_rgb' ? mb ? { R: 'P0', G: 'P1', B: 'P2' } : { R: '9', G: '10', B: '11' } : tp === 'kp_init' ? KPP : tp === 'ir_ini' ? { P: fam === 'mb' ? 'P1' : '11' } : tp === 'bal_ini' ? { T: pinosDe(fam).d[1][1], K: pinosDe(fam).d[fam === 'mb' ? 2 : 0][1] } : tp === 'dist' ? { E: pinosDe(fam).d[1][1] } : /^ponte/.test(tp) ? { A: pinosDe(fam).w[1][1], B: pinosDe(fam).w[2][1] } : undefined;
+      const fields = this.campos(tp, fam);
       (cats[cat] ??= []).push({ kind: 'block', type: tp, inputs, ...(fields && { fields }) });
     }
     const todos = Object.values(cats).flat(); cats.Eventos.push({ kind: 'label', text: 'LEDs' }, ...['desenho', 'icone', 'limpa_t', 'led', 'led_pisca', 'led_brilho'].map(t => todos.find(q => q.type === t)).filter(Boolean)); // os mais usados também ficam em Eventos
     return { kind: 'categoryToolbox', contents: [...Object.keys(CATC).filter(c => cats[c]).map(c => ({ kind: 'category', name: c, colour: CATC[c], contents: cats[c] })), { kind: 'category', name: 'Variáveis', colour: '#c0392b', custom: 'VARIABLE' }] };
   },
+  opcoes() {
+    const escuro = getComputedStyle(document.body).colorScheme === 'dark' || matchMedia('(prefers-color-scheme:dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark';
+    const tema = Blockly.Theme.defineTheme('azul' + (escuro ? 'n' : 'd'), { name: 'azul' + (escuro ? 'n' : 'd'), base: Blockly.Themes.Zelos || Blockly.Themes.Classic, fontStyle: { family: 'Barlow, sans-serif', size: 12 }, startHats: true, componentStyles: escuro ? { workspaceBackgroundColour: '#0a1426', toolboxBackgroundColour: '#16253f', toolboxForegroundColour: '#eef4ff', flyoutBackgroundColour: '#1d3154', flyoutForegroundColour: '#eef4ff', scrollbarColour: '#4b6594' } : { workspaceBackgroundColour: '#ffffff', toolboxBackgroundColour: '#e3edfc', toolboxForegroundColour: '#0c1f42', flyoutBackgroundColour: '#d3e2fa', flyoutForegroundColour: '#0c1f42', scrollbarColour: '#9db9e6' } });
+    return { renderer: 'zelos', theme: tema, sounds: false, trashcan: false, media: './', zoom: { controls: false, wheel: true, pinch: true, startScale: .72, minScale: .35, maxScale: 1.6 }, move: { scrollbars: true, drag: true, wheel: false }, grid: { spacing: 24, length: 2, colour: escuro ? '#22365a' : '#d5e2f6', snap: false } };
+  },
   abre(el, est, fam, rb, muda) {
-    this.define(); const chaveT = fam + rb, escuro = getComputedStyle(document.body).colorScheme === 'dark' || matchMedia('(prefers-color-scheme:dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark';
+    this.define(); const chaveT = fam + rb;
     this.muda = muda;
     if (this.ws && this.ch === chaveT) { this.carrega(est); return; }
     if (this.ws) { this.ws.dispose(); this.ws = null; } this.fam = fam; this.ch = chaveT;
-    const tema = Blockly.Theme.defineTheme('azul' + (escuro ? 'n' : 'd'), { name: 'azul' + (escuro ? 'n' : 'd'), base: Blockly.Themes.Zelos || Blockly.Themes.Classic, fontStyle: { family: 'Barlow, sans-serif', size: 12 }, startHats: true, componentStyles: escuro ? { workspaceBackgroundColour: '#0a1426', toolboxBackgroundColour: '#16253f', toolboxForegroundColour: '#eef4ff', flyoutBackgroundColour: '#1d3154', flyoutForegroundColour: '#eef4ff', scrollbarColour: '#4b6594' } : { workspaceBackgroundColour: '#ffffff', toolboxBackgroundColour: '#e3edfc', toolboxForegroundColour: '#0c1f42', flyoutBackgroundColour: '#d3e2fa', flyoutForegroundColour: '#0c1f42', scrollbarColour: '#9db9e6' } });
-    this.ws = Blockly.inject(el, { toolbox: this.caixa(fam, rb), renderer: 'zelos', theme: tema, sounds: false, trashcan: false, media: './', zoom: { controls: false, wheel: true, pinch: true, startScale: .72, minScale: .35, maxScale: 1.6 }, move: { scrollbars: true, drag: true, wheel: false }, grid: { spacing: 24, length: 2, colour: escuro ? '#22365a' : '#d5e2f6', snap: false } });
+    this.ws = Blockly.inject(el, { toolbox: this.caixa(fam, rb), ...this.opcoes() });
     this.ws.addChangeListener(ev => { if (ev.isUiEvent || this.mudo || ev.type === 'finished_loading') return; clearTimeout(this.tm); this.tm = setTimeout(() => this.salva(), 120); });
     this.carrega(est);
   },

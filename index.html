@@ -29,7 +29,7 @@ header button,header select:not([type]){background:#0d3f96;border-color:#7fb0ff;
 header .pri{background:#fff;color:#0d3f96;border-color:#fff;min-width:118px}header .pri.on{background:#c8201c;border-color:#fff;color:#fff}
 </style>
 <header><h1>Simulador de Projetos de Robótica</h1>
-<button id="novo">Novo projeto</button><select id="ex" aria-label="Abrir um exemplo"></select>
+<div class="seg" role="group" aria-label="O que mostrar"><button id="vci" aria-pressed="true">Circuito</button><button id="vpa" aria-pressed="false">Palco</button></div><button id="novo">Novo projeto</button><select id="ex" aria-label="Abrir um exemplo"></select>
 <button id="undo" aria-label="Desfazer" title="Desfazer no circuito (Ctrl+Z)">↶</button><button id="redo" aria-label="Refazer" title="Refazer no circuito (Ctrl+Y)">↷</button>
 <button id="share">Salvar / abrir</button><button id="run" class="pri">Simular</button></header>
 <style>
@@ -108,6 +108,38 @@ body.full #side{position:fixed;inset:0;z-index:30;background:var(--bg)}
 <div class="pane" id="pinsp" hidden></div>
 <div class="pane" id="pgui" hidden></div></aside>
 <style>
+.seg{display:flex}.seg button{border-radius:0;padding:4px 12px}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;border-left:0}header .seg [aria-pressed=true]{background:#fff;color:#0d3f96;border-color:#fff}
+#palcoA{grid-area:pst;border-left:1.5px solid var(--line);display:flex;flex-direction:column;background:var(--bg)}
+#pblk{grid-area:pblk;display:flex;flex-direction:column;background:var(--bg)}#pqm{padding:5px 14px;min-height:44px;display:flex;align-items:center;gap:8px;border-bottom:1.5px solid var(--line)}#pqm img{width:34px;height:32px;object-fit:contain}#pqm b{font-weight:600}
+#pb{flex:1;position:relative;min-height:0;overflow:hidden}#pb .blocklyTreeRow{height:34px;line-height:34px;margin-bottom:2px}#pb .blocklyTreeLabel{font-size:15px}
+#pbar{display:flex;gap:6px;align-items:center;padding:6px 10px}#pbar button{min-height:36px;padding:2px 12px}#ppg{background:#177a45;border-color:#177a45;color:#fff}#ppg.on{box-shadow:0 0 0 3px #7fd6a4}#pps{background:#c8201c;border-color:#c8201c;color:#fff}#pxy{margin-left:auto;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums;white-space:pre}
+#pcx_{position:relative;padding:0 10px;display:flex;justify-content:center}#pcv{display:block;width:100%;aspect-ratio:4/3;background:#fff;border:1.5px solid var(--line);border-radius:8px;touch-action:none;user-select:none;-webkit-user-select:none}
+#pperg{position:absolute;left:20px;right:20px;bottom:10px;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px}#pperg label{flex:1 0 100%;font-weight:600;font-size:15px}#pperg input{flex:1;width:auto}
+#pav{color:var(--red);font-size:14px;font-weight:600;padding:4px 12px 0}#pav:empty{display:none}
+#ptec{display:flex;gap:6px;padding:6px 10px 0;justify-content:center}#ptec button{flex:1;max-width:110px;min-height:44px;touch-action:none;user-select:none;-webkit-user-select:none;padding:0;font-size:18px}#ptec:empty{display:none}@media(hover:hover) and (pointer:fine){#ptec{display:none}}
+#pab{display:flex;margin-top:6px;border-block:1.5px solid var(--line)}#pab button{flex:1;border:0;border-radius:0;border-bottom:4px solid transparent;min-height:40px;padding:2px 4px}#pab [aria-selected=true]{border-color:var(--y)}#pab [data-p=pblk]{display:none}
+#pper{grid-area:pin;overflow:auto;padding:10px 12px;border-left:1.5px solid var(--line);background:var(--bg)}#pper h2{font-size:16px;margin:12px 0 6px;display:flex;align-items:center;gap:8px}#pper h2 button{min-height:32px;padding:0 10px;font-size:14px;margin-left:auto}
+.fig{display:flex;flex-wrap:wrap;gap:6px}.fig button{width:84px;height:82px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:13px;font-weight:500;line-height:1.15;position:relative}.fig img{width:100%;height:50px;object-fit:contain;pointer-events:none}.fig span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fig [aria-pressed=true]{outline:3px solid var(--y);outline-offset:-2px}.fig b{font-size:28px;line-height:46px;color:var(--y)}.fig.p button{width:64px;height:58px}.fig.p b{line-height:44px}.fig i{position:absolute;left:5px;top:2px;font:600 12px Barlow,sans-serif}#pfu button{width:76px}#pfu img{border-radius:3px}
+.cam{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:10px;font-size:14px}.cam label{display:grid;gap:2px}.cam input:not([type=checkbox]){min-height:36px;width:70px;padding:2px 8px}.cam #pnome{width:130px}.cam button{min-height:36px;padding:2px 12px}.cam .v{display:flex;gap:6px;align-items:center;min-height:36px}.cam .v input{width:20px;height:20px;margin:0}
+#dbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}#dbl.largo{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}#dbl button{padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;font-weight:500;line-height:1.2}#dbl img{width:100%;height:84px;object-fit:contain}#dbl.largo img{height:auto;aspect-ratio:4/3;border-radius:4px}
+body.pco{--pl:clamp(330px,min(38vw,66vh),660px);grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) var(--pl)!important;grid-template-areas:"top top" "pblk pst" "pblk pin"!important}.pco #pal,.pco #side{display:none!important}.pco #desk{grid-area:pin;border-left:1.5px solid var(--line)}
+.pco #tools #foto,.pco #zo,.pco #zi,.pco header #run{display:none}.pco #tools button{min-height:32px;font-size:14px}.pco #warn{display:none}body.pco:not([data-pa=desk]) #desk,body.pco:not([data-pa=pper]) #pper{visibility:hidden;pointer-events:none}
+.pco .ct #env,.pco #env{max-height:60%}
+body.pgr #palcoA{position:fixed;inset:0;z-index:30;border:0}body.pgr #pab{display:none}body.pgr #pcx_{flex:1;min-height:0;align-items:center;padding-bottom:10px}body.pgr #pcv{width:min(100%,calc((100dvh - 130px)*4/3))}
+@media(max-width:1040px){body.pco{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)!important;grid-template-areas:"top" "pst" "pin"!important}#pblk{grid-area:pin}#palcoA,#pper,.pco #desk{border-left:0}#pab [data-p=pblk]{display:block}body.pco:not([data-pa=pblk]) #pblk{visibility:hidden;pointer-events:none}body.pco:not(.pgr) #pcv{width:min(100%,46vh)}#pqm{min-height:36px;padding:2px 12px}#pqm img{height:26px}}
+#pam{display:none;margin-left:auto;min-height:34px;padding:2px 12px}@media(max-width:1040px){#pam{display:block}body.pam[data-pa=pblk] #pcx_,body.pam[data-pa=pblk] #ptec{display:none}}
+@media(max-width:600px){.seg{flex:1 1 150px}.seg button{flex:1}.pco header h1{display:none}.pco #ex{flex:1 1 100px;min-width:100px;width:100px}}
+</style>
+<section id="pblk" aria-label="Blocos do personagem" hidden><div id="pqm"><span id="pqn" style="display:contents"></span><button id="pam" type="button">Ampliar</button></div><div id="pb"></div></section>
+<section id="palcoA" aria-label="Palco" hidden><div id="pbar"><button id="ppg" aria-label="Começar">▶ Começar</button><button id="pps" aria-label="Parar">■ Parar</button><span id="pxy"></span><button id="pgra">Tela cheia</button></div>
+<div id="pcx_"><canvas id="pcv" width="960" height="720" tabindex="0" aria-label="Palco com os personagens"></canvas><form id="pperg" hidden><label id="ppq" for="ppi"></label><input id="ppi" maxlength="100" autocomplete="off"><button class="pri">Responder</button></form></div>
+<div id="ptec"></div><p id="pav" role="status" style="margin:0"></p>
+<div id="pab" role="tablist"><button role="tab" data-p="pblk">Blocos</button><button role="tab" data-p="pper">Personagens</button><button role="tab" data-p="desk">Circuito</button></div></section>
+<section id="pper" aria-label="Personagens" hidden><div class="fig" id="pl"></div>
+<div class="cam"><label>Nome<input id="pnome" maxlength="24"></label><label>x<input id="pcx" type="number"></label><label>y<input id="pcy" type="number"></label><label>Tamanho %<input id="pct" type="number"></label><label class="v"><input type="checkbox" id="pcv_">Aparece</label><button id="pdup" type="button">Duplicar</button><button id="pdel" type="button">Excluir</button></div>
+<h2>Fantasias <button id="pfdel" type="button">Excluir fantasia</button></h2><div class="fig p" id="pfa"></div><h2>Cenários <button id="pudel" type="button">Excluir cenário</button></h2><div class="fig p" id="pfu"></div></section>
+<dialog id="dbib" aria-labelledby="dbh"><div class="dh"><h2 id="dbh"></h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><div id="dbl"></div><p id="dbm" role="alert" style="color:var(--red);font-weight:600;min-height:24px;margin:8px 0"></p><label class="f" style="margin:0">Ou usar uma imagem sua<input type="file" id="dbf" accept="image/png,image/jpeg,image/webp"></label></div></dialog>
+<style>
 dialog{border:0;border-radius:10px;background:var(--bg);color:var(--ink);padding:0;width:min(920px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto}
 dialog::backdrop{background:#000a}
 .dh{background:var(--y);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:1}.dh h2{font-size:24px}.dh button{background:none;border-color:#fff;color:#fff}
@@ -141,10 +173,13 @@ dialog::backdrop{background:#000a}
 <dialog id="per" style="max-width:440px"><form id="perf" style="padding:20px"><p id="perm" style="margin:0 0 12px;font-weight:600"></p><input id="peri" maxlength="24" aria-label="Resposta" autocomplete="off"><div class="row" style="margin-bottom:0"><button class="pri">Continuar</button><button type="button" data-close>Cancelar</button></div></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/blockly.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/msg/pt-br.js"></script>
-<script src="compilador.js?v=2612311859"></script>
-<script src="simulador.js?v=2612311859"></script>
-<script src="microbit.js?v=2612311859"></script>
-<script src="kit.js?v=2612311859"></script>
-<script src="blocos.js?v=2612311859"></script>
-<script src="app.js?v=2612311859"></script>
+<script src="compilador.js?v=2701010800"></script>
+<script src="simulador.js?v=2701010800"></script>
+<script src="microbit.js?v=2701010800"></script>
+<script src="kit.js?v=2701010800"></script>
+<script src="blocos.js?v=2701010800"></script>
+<script src="zippzy.js?v=2701010800"></script>
+<script src="figuras.js?v=2701010800"></script>
+<script src="palco.js?v=2701010800"></script>
+<script src="app.js?v=2701010800"></script>
 </body></html>
