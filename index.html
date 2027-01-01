@@ -135,7 +135,7 @@ body.pgr #palcoA{position:fixed;inset:0;z-index:30;border:0}body.pgr #pab{displa
 .mi_{position:relative;flex:none}.mb_{height:92px;padding:8px 26px 8px 8px;display:flex;align-items:center;justify-content:center;touch-action:pan-x;cursor:grab}.mb_ span{display:block;pointer-events:none}.mb_ svg{width:100%;height:100%;display:block;overflow:visible}.mx_{position:absolute;right:3px;top:3px;min-height:26px;width:26px;padding:0;line-height:1;border-radius:50%}
 #pblk{position:relative}#mdiz{position:absolute;left:50%;bottom:160px;transform:translateX(-50%);z-index:20;background:#17181a;color:#fff;border-radius:8px;padding:8px 16px;font-size:16px;text-align:center;pointer-events:none;max-width:90%}#mfan{position:fixed;left:0;top:0;z-index:60;pointer-events:none;opacity:.88;display:none}#mfan svg{display:block;overflow:visible}body.marr #moch,body.marr #pl [data-per]:not([aria-pressed=true]){outline:3px dashed #58a0ff;outline-offset:-3px}body.marr .alvo{outline:4px solid #177a45!important;background:#d9f2e3!important;color:#12203f}body.marr{user-select:none;-webkit-user-select:none}</style>
 <section id="pblk" aria-label="Blocos do personagem" hidden><div id="pqm"><span id="pqn" style="display:contents"></span><button id="pam" type="button">Ampliar</button></div><div id="pb"></div><div id="mdiz" role="status" hidden></div><div id="moch"><button id="mbt" type="button" aria-expanded="false" aria-controls="mlis">Mochila (0)</button><div id="mlis" hidden></div></div></section>
-<section id="palcoA" aria-label="Palco" hidden><div id="pbar"><button id="ppg" aria-label="Começar">▶ Começar</button><button id="pps" aria-label="Parar">■ Parar</button><button id="pcon" type="button">Conectar placa</button><button id="pgra">Tela cheia</button></div>
+<section id="palcoA" aria-label="Palco" hidden><div id="pbar"><button id="ppg" aria-label="Começar">▶ Começar</button><button id="pps" aria-label="Parar">■ Parar</button><button id="pdu" type="button" title="Jogar em dupla, em dois computadores">Dupla</button><button id="pcon" type="button" title="Conectar uma placa de verdade">Placa</button><button id="pgra">Tela cheia</button></div>
 <p id="iast" role="status" hidden></p><div id="pcx_"><canvas id="pcv" width="960" height="720" tabindex="0" aria-label="Palco com os personagens"></canvas><span id="pxy"></span><form id="pperg" hidden><label id="ppq" for="ppi"></label><input id="ppi" maxlength="100" autocomplete="off"><button class="pri">Responder</button></form></div>
 <div id="ptec"></div><p id="pav" role="status" style="margin:0"></p>
 <div id="pab" role="tablist"><button role="tab" data-p="pblk">Blocos</button><button role="tab" data-p="pper">Personagens</button><button role="tab" data-p="desk">Circuito</button></div></section>
@@ -162,6 +162,12 @@ body.pgr #palcoA{position:fixed;inset:0;z-index:30;border:0}body.pgr #pab{displa
 <style>#iast{margin:0 10px 6px;padding:5px 10px;border-radius:6px;background:#e6efff;color:#0c1f42;font-size:15px}#iast.ruim{background:#fde8e6;color:#8f1410;font-weight:600}body.pgr #iast{flex:none}
 #dtr{max-width:900px}#iag{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;padding:16px 20px}#iav{width:100%;aspect-ratio:4/3;background:#0c1f42;border-radius:8px;display:block}#iam{min-height:48px;margin:8px 0;font-weight:600}#iag small{color:var(--soft);font-size:14px;display:block}#iac{display:grid;gap:10px}#iac>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;border:1.5px solid var(--line);border-radius:8px;padding:8px}#iac input{min-height:38px;padding:2px 10px;width:100%}#iac .q{font-size:14px;color:var(--soft);grid-column:1;grid-row:2}#iac button{min-height:38px;padding:2px 10px}#iac progress{grid-column:2/4;grid-row:2;width:100%;height:14px;accent-color:#1456c4}#iac b{grid-row:2;grid-column:4;font-size:14px;text-align:right}#iac.oc button{opacity:.5;pointer-events:none}#iacl[hidden]{display:none}@media(max-width:760px){#iag{grid-template-columns:1fr}#iav{max-width:300px;margin:auto}}</style>
 <dialog id="dtr" aria-labelledby="iah"><div class="dh"><h2 id="iah">Treinar minha IA</h2><button data-close>Pronto</button></div><div id="iag"><div><canvas id="iav" width="480" height="360" aria-label="Imagem da câmera"></canvas><p id="iam" role="status"></p><label class="f" id="iacl" hidden>Câmera<select id="iacs"></select></label><small>As imagens não saem do computador e nenhuma foto é guardada. O projeto guarda só os números que a IA aprendeu. Dica: deixe uma classe “Nada”, gravada só com o fundo.</small></div><div><div id="iac"></div><div class="row"><button type="button" id="ian">+ Nova classe</button></div></div></div></dialog>
+<style>#pbar{flex-wrap:wrap}#pdu.on{background:#a8326e;border-color:#a8326e;color:#fff}#ddu{max-width:620px}#ddu .cx{border:1.5px solid var(--line);border-radius:8px;padding:14px;margin:0 0 12px}#ddu h3{font-size:18px;margin:0 0 8px}#ddu [hidden]{display:none}#ddu label.o{display:flex;gap:8px;align-items:flex-start;margin:0 0 8px}#ddu label.o input{width:20px;height:20px;margin:2px 0 0;flex:none}#dum{color:var(--red);font-weight:600;margin:0 0 12px}#duc{font-size:52px;font-weight:700;letter-spacing:.14em;text-align:center;margin:6px 0 10px;font-family:ui-monospace,Consolas,monospace}#duf{display:flex;gap:8px}#dui{text-transform:uppercase;letter-spacing:.1em;max-width:190px}#dul{min-width:0;flex:1}body.espe #ptec,body.espe #pxy{display:none}</style>
+<dialog id="ddu" aria-labelledby="duh"><div class="dh"><h2 id="duh">Jogar em dupla</h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><p id="dum" role="status" hidden></p>
+<div data-t="ini"><div class="cx"><h3>Criar uma sala</h3><label class="o"><input type="radio" name="dumo" value="m" checked><span><b>Mesma tela.</b> Os dois veem o mesmo palco, como no fura-balão.</span></label><label class="o"><input type="radio" name="dumo" value="s"><span><b>Cada um na sua tela.</b> Um não vê o palco do outro, como na batalha naval.</span></label><button type="button" class="pri" id="ducr">Criar sala com este jogo</button></div><div class="cx" style="margin:0"><h3>Entrar na sala do colega</h3><form id="duf"><input id="dui" maxlength="7" placeholder="Código" aria-label="Código da sala" autocomplete="off"><button class="pri">Entrar</button></form><p style="margin:8px 0 0;color:var(--soft);font-size:15px">O jogo do colega abre no lugar do seu. Para voltar ao seu projeto, use o botão ↶.</p></div></div>
+<div data-t="sala"><p style="margin:0;text-align:center">No outro computador, clique em Dupla e digite este código:</p><div id="duc"></div><div class="row"><input id="dul" readonly aria-label="Link da sala"><button type="button" id="dulc">Copiar link</button></div><p>Esperando o colega entrar… Não feche esta página.</p></div>
+<div data-t="ok"><p id="duo" style="margin-top:0;font-weight:600"></p><button type="button" class="pri" id="duj">▶ Começar a jogar</button></div>
+<div data-t="sala esp ok" style="margin-top:12px"><button type="button" data-sai>Sair da sala</button></div></div></dialog>
 <dialog id="denv" aria-labelledby="deh" style="max-width:600px"><div class="dh"><h2 id="deh">Enviar para a placa</h2><button data-close>Fechar</button></div><div style="padding:18px 20px">
 <p id="eno" style="color:var(--red);font-weight:600" hidden></p>
 <div id="emb"><p>Ligue a micro:bit no cabo USB. O programa do circuito fica gravado nela e funciona sem o computador.</p><div class="row"><button type="button" class="pri" id="evai">Enviar pela USB</button><button type="button" id="ehex">Baixar .hex</button><button type="button" id="elim">Limpar a placa</button></div><p style="font-size:14px;color:var(--soft)">O envio troca o programa que está na placa. Limpar a placa apaga o programa dela e deixa a tela vazia. Para voltar a usar a micro:bit com o Palco, abra Conectar placa e grave de novo o programa de conexão.</p></div>
@@ -195,28 +201,29 @@ dialog::backdrop{background:#000a}
 </div><div><svg id="prev" aria-label="Aparência do sensor"></svg><div class="f" style="margin-top:12px">Símbolo<div class="sw ic" id="s_ic"></div></div><div class="f">Cor da placa<div class="sw" id="s_co"></div></div>
 <h3 style="font-size:18px">Curva do sensor</h3><svg id="cur"></svg><p id="serr" role="alert"></p>
 <div class="row"><button class="pri" id="s_ok">Salvar e pôr na bancada</button><button type="button" id="s_del">Excluir sensor</button></div></div></form></dialog>
-<dialog id="dshare" aria-labelledby="dhh"><div class="dh"><h2 id="dhh">Salvar ou abrir projeto</h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><p style="margin-top:0">Este texto contém o circuito, o programa e os sensores criados. Copie e guarde em um arquivo, ou envie à turma. Para abrir um projeto, cole o texto aqui e escolha “Abrir”. O navegador também guarda sozinho o último projeto neste aparelho.</p><textarea id="pj" spellcheck="false" aria-label="Texto do projeto"></textarea><p id="pjm" role="status" style="min-height:24px;margin:6px 0;font-weight:600"></p><div class="row"><button class="pri" id="pcopy">Copiar projeto</button><button id="popen">Abrir o texto colado</button><button id="pnew">Novo projeto</button><button id="pimg">Salvar imagem</button></div><label class="f">Ou abrir de um arquivo<input type="file" id="pfile" accept=".txt,.json"></label></div></dialog>
+<dialog id="dshare" aria-labelledby="dhh"><div class="dh"><h2 id="dhh">Salvar ou abrir projeto</h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><p style="margin-top:0">Este texto contém o circuito, o programa e os sensores criados. Baixe o arquivo para guardar ou enviar à turma. Para abrir, escolha o arquivo aqui embaixo ou cole o texto e clique em Abrir. O navegador também guarda sozinho o último projeto neste aparelho.</p><textarea id="pj" spellcheck="false" aria-label="Texto do projeto"></textarea><p id="pjm" role="status" style="min-height:24px;margin:6px 0;font-weight:600"></p><div class="row"><button class="pri" id="pbaixa">Baixar projeto (.json)</button><button id="pcopy">Copiar texto</button><button id="popen">Abrir o texto colado</button><button id="pnew">Novo projeto</button><button id="pimg">Salvar imagem</button></div><label class="f">Ou abrir de um arquivo<input type="file" id="pfile" accept=".txt,.json"></label></div></dialog>
 
 <dialog id="dfoto" aria-labelledby="dfh"><div class="dh"><h2 id="dfh">Salvar imagem (PNG)</h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><div class="row" id="fq" role="group" aria-label="O que salvar" style="margin-top:0"><button type="button" data-q="c">Circuito</button><button type="button" data-q="b">Blocos</button><button type="button" data-q="cb">Circuito e blocos</button></div><div id="fv"><img id="fi" alt="Prévia da imagem"></div><p id="fm" role="status" style="min-height:24px;margin:8px 0"></p><div class="row" style="margin-bottom:0"><button type="button" class="pri" id="fb">Baixar PNG</button><button type="button" id="fc">Copiar imagem</button></div></div></dialog>
 <dialog id="dnovo" aria-labelledby="dnh"><div class="dh"><h2 id="dnh">Novo projeto</h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><p style="margin-top:0">Com qual placa você quer começar?</p><div id="nvp"></div><p id="nvm" style="margin-bottom:0">O projeto que está aberto sai da bancada. Se ele for importante, salve antes. Se mudar de ideia, use o botão ↶ para trazê-lo de volta.<br><button id="nvs" type="button" style="margin-top:10px">Salvar o projeto atual</button></p></div></dialog>
 <dialog id="per" style="max-width:440px"><form id="perf" style="padding:20px"><p id="perm" style="margin:0 0 12px;font-weight:600"></p><input id="peri" maxlength="24" aria-label="Resposta" autocomplete="off"><div class="row" style="margin-bottom:0"><button class="pri">Continuar</button><button type="button" data-close>Cancelar</button></div></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/blockly.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/msg/pt-br.js"></script>
-<script src="compilador.js?v=2701011237"></script>
-<script src="simulador.js?v=2701011237"></script>
-<script src="microbit.js?v=2701011237"></script>
-<script src="kit.js?v=2701011237"></script>
-<script src="blocos.js?v=2701011237"></script>
-<script src="zippzy.js?v=2701011237"></script>
-<script src="figuras.js?v=2701011237"></script>
-<script src="atores.js?v=2701011237"></script>
-<script src="kitzippzy.js?v=2701011237"></script>
-<script src="palco.js?v=2701011237"></script>
-<script src="ia.js?v=2701011237"></script>
-<script src="conexao.js?v=2701011237"></script>
-<script src="enviar.js?v=2701011237"></script>
-<script src="mochila.js?v=2701011237"></script>
-<script src="pintor.js?v=2701011237"></script>
-<script src="matematica.js?v=2701011237"></script>
-<script src="app.js?v=2701011237"></script>
+<script src="compilador.js?v=2701011243"></script>
+<script src="simulador.js?v=2701011243"></script>
+<script src="microbit.js?v=2701011243"></script>
+<script src="kit.js?v=2701011243"></script>
+<script src="blocos.js?v=2701011243"></script>
+<script src="zippzy.js?v=2701011243"></script>
+<script src="figuras.js?v=2701011243"></script>
+<script src="atores.js?v=2701011243"></script>
+<script src="kitzippzy.js?v=2701011243"></script>
+<script src="palco.js?v=2701011243"></script>
+<script src="ia.js?v=2701011243"></script>
+<script src="dupla.js?v=2701011243"></script>
+<script src="conexao.js?v=2701011243"></script>
+<script src="enviar.js?v=2701011243"></script>
+<script src="mochila.js?v=2701011243"></script>
+<script src="pintor.js?v=2701011243"></script>
+<script src="matematica.js?v=2701011243"></script>
+<script src="app.js?v=2701011243"></script>
 </body></html>
