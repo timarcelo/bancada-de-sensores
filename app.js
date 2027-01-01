@@ -458,7 +458,8 @@ document.querySelectorAll('[data-close]').forEach(q => q.onclick = () => q.close
 function tudo(g) { circuito(); inspetor(); editor(); Palco.visao(); if (g) guarda(); }
 try { meus = (JSON.parse(localStorage.getItem('bancada-sensores')) || []).map(limpaDef).filter(Boolean); feitas = new Set(JSON.parse(localStorage.getItem('bancada-missoes')) || []); } catch { }
 try { P = limpaP(JSON.parse(localStorage.getItem('bancada-projeto'))); if (!P.comps.length && !P.palco.on) P = null; } catch { P = null; }
-P ||= monta('carro'); Palco.liga(); Conexao.liga(); Envio.liga(); Mochila.liga(); Pintor.liga(); IA.liga(); Dupla.liga(); paleta(); guia(); tudo(); enquadra(); { let w = 0; const ro = new ResizeObserver(() => { const r = cv.getBoundingClientRect(); if (Math.abs(r.width - w) > 60) { w = r.width; enquadra(); } Blocos.ajusta(); if ($('icur') && sel?.c?.t === 'sen') curva($('icur'), defs(sel.c.p.def), +sel.c.p.x); }); ro.observe(cv); ro.observe($('side')); }
+P ||= monta('carro'); Palco.liga(); Conexao.liga(); Envio.liga(); Mochila.liga(); Pintor.liga(); IA.liga(); Dupla.liga();
+$('v3d').onclick = () => { try { localStorage.setItem('bancada-projeto', JSON.stringify(pacote())); } catch { } location.href = '3d.html'; }; paleta(); guia(); tudo(); enquadra(); { let w = 0; const ro = new ResizeObserver(() => { const r = cv.getBoundingClientRect(); if (Math.abs(r.width - w) > 60) { w = r.width; enquadra(); } Blocos.ajusta(); if ($('icur') && sel?.c?.t === 'sen') curva($('icur'), defs(sel.c.p.def), +sel.c.p.x); }); ro.observe(cv); ro.observe($('side')); }
 
 // ---------- salvar imagem em PNG ----------
 { let quer = 'c', arq = null, vez = 0, fontes;
@@ -496,3 +497,5 @@ P ||= monta('carro'); Palco.liga(); Conexao.liga(); Envio.liga(); Mochila.liga()
   $('fb').onclick = () => { if (!arq) return; const a = document.createElement('a'); a.href = $('fi').src; a.download = nomeArq(); document.body.append(a); a.click(); a.remove(); $('fm').textContent = 'Imagem enviada para os downloads. Se ela não aparecer, clique com o botão direito na prévia e escolha “Salvar imagem”.'; };
   $('fc').onclick = async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': arq })]); $('fm').textContent = 'Imagem copiada. Cole no Word, no Docs ou no WhatsApp com Ctrl+V.'; } catch { $('fm').textContent = 'O navegador não deixou copiar. Use “Baixar PNG”.'; } };
 }
+
+{ const h = location.hash; if (h === '#palco' || h === '#circuito') { history.replaceState(null, '', location.pathname + location.search); if (P.palco.on !== (h === '#palco')) $(h === '#palco' ? 'vpa' : 'vci').click(); } } // volta do criador 3D

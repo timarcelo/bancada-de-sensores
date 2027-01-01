@@ -1,0 +1,4 @@
+Bibliotecas usadas no Criador 3D
+- three.js (r186) - licença MIT - https://github.com/mrdoob/three.js
+- Manifold - licença Apache 2.0 - https://github.com/elalish/manifold
+- Letras Fredoka, Lilita One e Pacifico - SIL Open Font License 1.1 - https://github.com/google/fonts

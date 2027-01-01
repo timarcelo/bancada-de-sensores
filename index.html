@@ -29,7 +29,7 @@ header button,header select:not([type]){background:#0d3f96;border-color:#7fb0ff;
 header .pri{background:#fff;color:#0d3f96;border-color:#fff;min-width:118px}header .pri.on{background:#c8201c;border-color:#fff;color:#fff}
 </style>
 <header><h1>Simulador de Projetos de Robótica</h1>
-<div class="seg" role="group" aria-label="O que mostrar"><button id="vci" aria-pressed="true">Circuito</button><button id="vpa" aria-pressed="false">Palco</button></div><button id="novo">Novo projeto</button><select id="ex" aria-label="Abrir um exemplo"></select>
+<div class="seg" role="group" aria-label="O que mostrar"><button id="vci" aria-pressed="true">Circuito</button><button id="vpa" aria-pressed="false">Palco</button><button id="v3d" type="button" title="Criar peças em 3D e baixar em STL">3D</button></div><button id="novo">Novo projeto</button><select id="ex" aria-label="Abrir um exemplo"></select>
 <button id="undo" aria-label="Desfazer" title="Desfazer no circuito (Ctrl+Z)">↶</button><button id="redo" aria-label="Refazer" title="Refazer no circuito (Ctrl+Y)">↷</button>
 <button id="share">Salvar / abrir</button><button id="envia" type="button" title="Enviar o programa para a placa" aria-label="Enviar para a placa">Enviar</button><button id="run" class="pri">Simular</button></header>
 <style>
@@ -108,7 +108,7 @@ body.full #side{position:fixed;inset:0;z-index:30;background:var(--bg)}
 <div class="pane" id="pinsp" hidden></div>
 <div class="pane" id="pgui" hidden></div></aside>
 <style>
-.seg{display:flex}.seg button{border-radius:0;padding:4px 12px}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;border-left:0}header .seg [aria-pressed=true]{background:#fff;color:#0d3f96;border-color:#fff}
+.seg{display:flex}.seg button{border-radius:0;padding:4px 12px}.seg button:first-child{border-radius:6px 0 0 6px}.seg button+button{border-left:0}@media(min-width:1100px) and (max-width:1500px){header #ex{flex:1 1 130px;min-width:130px;width:130px}header button{padding-left:10px;padding-right:10px}}.seg button:last-child{border-radius:0 6px 6px 0}header .seg [aria-pressed=true]{background:#fff;color:#0d3f96;border-color:#fff}
 #palcoA{grid-area:pst;border-left:1.5px solid var(--line);display:flex;flex-direction:column;background:var(--bg)}
 #pblk{grid-area:pblk;display:flex;flex-direction:column;background:var(--bg)}#pqm{padding:5px 14px;min-height:44px;display:flex;align-items:center;gap:8px;border-bottom:1.5px solid var(--line)}#pqm img{width:34px;height:32px;object-fit:contain}#pqm b{font-weight:600}
 #pb{flex:1;position:relative;min-height:0;overflow:hidden}#pb .blocklyTreeRow{height:34px;line-height:34px;margin-bottom:2px}#pb .blocklyTreeLabel{font-size:15px}
@@ -208,23 +208,23 @@ dialog::backdrop{background:#000a}
 <dialog id="per" style="max-width:440px"><form id="perf" style="padding:20px"><p id="perm" style="margin:0 0 12px;font-weight:600"></p><input id="peri" maxlength="24" aria-label="Resposta" autocomplete="off"><div class="row" style="margin-bottom:0"><button class="pri">Continuar</button><button type="button" data-close>Cancelar</button></div></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/blockly.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/msg/pt-br.js"></script>
-<script src="compilador.js?v=2701011309"></script>
-<script src="simulador.js?v=2701011309"></script>
-<script src="microbit.js?v=2701011309"></script>
-<script src="kit.js?v=2701011309"></script>
-<script src="blocos.js?v=2701011309"></script>
-<script src="zippzy.js?v=2701011309"></script>
-<script src="figuras.js?v=2701011309"></script>
-<script src="atores.js?v=2701011309"></script>
-<script src="kitzippzy.js?v=2701011309"></script>
-<script src="palco.js?v=2701011309"></script>
-<script src="ia.js?v=2701011309"></script>
-<script src="dupla.js?v=2701011309"></script>
-<script src="sb3.js?v=2701011309"></script>
-<script src="conexao.js?v=2701011309"></script>
-<script src="enviar.js?v=2701011309"></script>
-<script src="mochila.js?v=2701011309"></script>
-<script src="pintor.js?v=2701011309"></script>
-<script src="matematica.js?v=2701011309"></script>
-<script src="app.js?v=2701011309"></script>
+<script src="compilador.js?v=2701011341"></script>
+<script src="simulador.js?v=2701011341"></script>
+<script src="microbit.js?v=2701011341"></script>
+<script src="kit.js?v=2701011341"></script>
+<script src="blocos.js?v=2701011341"></script>
+<script src="zippzy.js?v=2701011341"></script>
+<script src="figuras.js?v=2701011341"></script>
+<script src="atores.js?v=2701011341"></script>
+<script src="kitzippzy.js?v=2701011341"></script>
+<script src="palco.js?v=2701011341"></script>
+<script src="ia.js?v=2701011341"></script>
+<script src="dupla.js?v=2701011341"></script>
+<script src="sb3.js?v=2701011341"></script>
+<script src="conexao.js?v=2701011341"></script>
+<script src="enviar.js?v=2701011341"></script>
+<script src="mochila.js?v=2701011341"></script>
+<script src="pintor.js?v=2701011341"></script>
+<script src="matematica.js?v=2701011341"></script>
+<script src="app.js?v=2701011341"></script>
 </body></html>
