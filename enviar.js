@@ -14,7 +14,7 @@ const projetoMB = (codigo, nome, sem = 'mbdal') => {
 };
 // compila um projeto do MakeCode e devolve o arquivo .hex
 const Fabrica = {
-  log: () => { },
+  log: () => { }, espera: 1500,
   hex(projeto, ms = 120000) {
     return new Promise((ok, ko) => {
       const f = document.createElement('iframe'); f.src = MKC + '/?controller=2&lang=pt-BR&nocookiebanner=1#editor'; f.title = 'MakeCode'; f.tabIndex = -1; f.inert = true; f.setAttribute('aria-hidden', 'true');
@@ -24,7 +24,7 @@ const Fabrica = {
       const compila = () => { if (!pediu) { pediu = true; Fabrica.log('compila'); pede('compile'); } };
       const ouve = ev => {
         if (ev.source !== f.contentWindow || ev.origin !== MKC) return; const d = ev.data; if (!d || typeof d !== 'object') return; Fabrica.log(d);
-        if (typeof d.download === 'string') return fim(null, d.download);
+        if (typeof d.download === 'string') { const q = d.download; setTimeout(() => fim(null, q), Fabrica.espera); return; }
         if (d.type === 'pxthost') {
           if (d.action === 'workspacesync') { manda({ ...d, success: true, projects: [projeto], editor: {}, controllerId: 'simulador-de-projetos' }); return; }
           if (d.action === 'workspacediagnostics') { erros = (d.diagnostics || []).filter(x => x.category === 1 || x.category === 'error'); }
