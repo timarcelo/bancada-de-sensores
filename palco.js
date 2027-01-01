@@ -54,6 +54,8 @@ const PlacaV = {
   bmp(k) { const c = sim.bmpOk(118); if (!c) return 0; return k === 'p' ? c.p.h : k === 't' ? c.p.t : Math.round(44330 * (1 - Math.pow(c.p.h / 1013.25, .1903))); },
   tom(p, f) { const n = this.n(p); if (f) sim.tone(n, f); else sim.noTone(n); }, tela(m) { if (sim.pfib) { const i = sim.fb.indexOf(sim.pfib); if (i >= 0) sim.fb.splice(i, 1); sim.pfib = null; } if (m) sim.mx = m; }, escreve(s) { this.tela(); sim.pfib = sim.fibra(function* () { yield* sim.escreve(s, 120); }); },
   lcd() { if (!sim.plcd) { sim.plcd = sim.newLCD(0); sim.plcd.init(); sim.plcd.backlight(); } return sim.plcd; },
+  nota(f) { sim.nota(f || 0); }, barras(v, h) { this.tela(); M['led.plotBarGraph'][2](sim, v, h); }, lcdEsc(x, y, t) { const l = this.lcd(); l.setCursor(Math.round(x), y); l.print(t); }, lcdLimpa() { this.lcd().clear(); },
+  motor(m, v) { sim.mot(m, v); }, motores0() { sim.rb(); for (let k = 1; k < 5; k++) sim.mot(k, 0); }, servoR(s, a) { sim.rb(); sim.sv[s] = lim(a, 0, 180); }, botoes() { return sim.bt || {}; }, interno(k) { const a = sim.amb || AMB(); return Math.round({ temp: a.t, luz: a.l, som: a.s, bus: a.b, x: a.x, y: a.y }[k]); }, gestoAgora() { return sim.now < (sim.agita || 0) ? 's' : sim.amb?.x < -400 ? 'e' : sim.amb?.x > 400 ? 'd' : ''; },
   rgb(i, c) { sim.rb(); const f = sim.fita ??= new Fita(sim, 16, 4); if (i < 0) f.showColor(c); else { f.setPixelColor(i, c); f.show(); } }
 };
 const num_ = v => { if (typeof v === 'string') v = v.trim().replace(',', '.'); v = +v; return Number.isFinite(v) ? v : 0; };
@@ -106,23 +108,24 @@ const Palco = {
   comeca() {
     const pen = Object.assign(document.createElement('canvas'), { width: 960, height: 720 }); pen.getContext('2d').setTransform(2, 0, 0, 2, 0, 0);
     this.R = { inst: P.palco.per.map(c => this.inst(c)), th: [], va: Object.fromEntries(P.palco.vars.map(v => [v.id, 0])), mon: [], fi: P.palco.fi, t: 0, cro: 0, pen, tec: new Set(), mx: 0, my: 0, md: false, resp: '', ac: 0, ql: new Map(), bt: {}, ge: '', vivo: true };
-    this.recolhe(); this.dispara(b => b.type === 'p_band'); $('ppg').classList.add('on');
+    this.recolhe(); if (Elo.pronta && this.usaPlaca()) this.R.falta = PlacaR.pede(); else this.dispara(b => b.type === 'p_band'); $('ppg').classList.add('on');
   },
-  para() { if (!this.R) return; this.R.vivo = false; this.R.th = []; for (const i of this.R.inst) i.fala = null; $('ppg').classList.remove('on'); this.fecha(); this.pinta(); }, // a cena final continua no palco
+  para() { if (!this.R) return; this.R.vivo = false; this.R.th = []; PlacaR.para(); for (const i of this.R.inst) i.fala = null; $('ppg').classList.remove('on'); this.fecha(); this.pinta(); }, // a cena final continua no palco
   solta() { if (this.R && !this.R.vivo) { this.R = null; this.pinta(); } },
   tops(i) { return i.m.b?.blocks?.blocks || []; },
   dispara(f, i, re = true) { const R = this.R, n = []; for (const k of i ? [i] : [...R.inst]) for (const b of this.tops(k)) if (f(b, k)) { const v = R.th.find(t => t.top === b && t.i === k); if (v) { if (!re) continue; v.fim = true; } const th = { top: b, i: k }; th.g = this.corre(ent(b, 'DO'), k, th); R.th.push(th); n.push(th); } return n; },
   quadro(dt) { const R = this.R; if (!R?.vivo) return; R.ac = Math.min(R.ac + dt, .1); while (R.ac >= 1 / 30 && R.vivo) { R.ac -= 1 / 30; this.passo(); } this.desenha(); },
   passo() {
     const R = this.R; R.t += 1 / 30; R.cro += 1 / 30;
-    if (sim?.bt) { const B = { A: !!sim.bt.A && !sim.bt.B, B: !!sim.bt.B && !sim.bt.A, AB: !!(sim.bt.A && sim.bt.B) }; for (const k in B) { if (B[k] && !R.bt[k]) this.dispara(b => b.type === 'p_bot' && fld(b, 'B') === k); R.bt[k] = B[k]; } const g = sim.now < (sim.agita || 0) ? 's' : sim.amb?.x < -400 ? 'e' : sim.amb?.x > 400 ? 'd' : ''; if (g !== R.ge) { R.ge = g; if (g) this.dispara(b => b.type === 'p_gesto' && fld(b, 'G') === g); } }
+    if (R.falta) { if (R.falta.every(k => Elo.val[k] !== undefined) || R.t > (R.falta.some(k => /^[th]\d/.test(k)) ? 4 : 1.5)) { R.falta = null; R.t = R.cro = 0; this.dispara(b => b.type === 'p_band'); } return; } // espera as primeiras leituras da placa real
+    const pl = Elo.pronta ? Elo.tipo === 'mb' && this.placa() : sim?.bt && PlacaV; if (pl) { const q = pl.botoes(), B = { A: !!q.A && !q.B, B: !!q.B && !q.A, AB: !!(q.A && q.B) }; for (const k in B) { if (B[k] && !R.bt[k]) this.dispara(b => b.type === 'p_bot' && fld(b, 'B') === k); R.bt[k] = B[k]; } const g = pl.gestoAgora(); if (g !== R.ge) { R.ge = g; if (g) this.dispara(b => b.type === 'p_gesto' && fld(b, 'G') === g); } }
     for (const i of R.inst) for (const b of this.tops(i)) if (b.type === 'p_quando') { const k = b.id + '|' + R.inst.indexOf(i), v = this.tenta(() => this.sim_(b, 'C', i)); if (v && !R.ql.get(k)) this.dispara(x => x === b, i, false); R.ql.set(k, v); }
     for (let k = 0; k < R.th.length && k < 600; k++) { const t = R.th[k]; if (t.fim || !R.vivo) continue; // quem começa por mensagem já anda neste quadro
       try { if (t.g.next().done) t.fim = true; } catch (e) { t.fim = true; this.erro(e); } } R.th = R.th.filter(t => !t.fim);
   },
   tenta(f) { try { return f(); } catch (e) { this.erro(e); return 0; } },
   erro(e) { if (!(e instanceof ErroC)) console.error(e); sim?.avisa('pe' + e.message, e instanceof ErroC ? e.message : 'Um bloco do palco não funcionou: ' + e.message); },
-  placa() { if (sim?.uno && !sim.uno.burnt) return PlacaV; sim?.avisa('pp', sim.uno ? 'A placa queimou.' : 'Este programa usa a placa, mas não há nenhuma no circuito. Coloque um Arduino ou uma micro:bit.'); return null; },
+  placa() { if (Elo.pronta) { if (!placa() || familia() === Elo.tipo) return PlacaR; sim?.avisa('pf', 'A placa ligada no computador é diferente da placa do circuito. Troque a placa do circuito.'); return null; } if (sim?.uno && !sim.uno.burnt) return PlacaV; sim?.avisa('pp', sim.uno ? 'A placa queimou.' : 'Este programa usa a placa, mas não há nenhuma no circuito. Coloque um Arduino ou uma micro:bit.'); return null; },
   v(b, k, i) { const x = ent(b, k); return x ? this.val(x, i) : 0; }, nv(b, k, i) { return num_(this.v(b, k, i)); }, tv(b, k, i) { const x = ent(b, k); return x ? txt_(this.val(x, i)) : ''; }, sim_(b, k, i) { const v = this.v(b, k, i); return !!v && v !== '0'; },
   alvo(a, i) { const R = this.R; return a === '!' ? [R.mx, R.my] : a === '?' ? [Math.round(Math.random() * 440 - 220), Math.round(Math.random() * 320 - 160)] : (j => j && [j.x, j.y])(R.inst.find(j => j.m.id === a)); },
   val(b, i) {
@@ -142,7 +145,7 @@ const Palco = {
     switch (b.type) {
       case 'ana_le': return q.le(f('P')); case 'tensao': return q.volt(f('P')); case 'dig_le': return q.leD(f('P'), f('U') === '1'); case 'dist': return q.dist(f('T'), f('E')); case 'dht': return q.dht(f('P'), f('K')); case 'ds18': return q.ds(f('P')); case 'bmp': return q.bmp(f('K'));
       case 'sensor': { const d = defs(f('S')); return d ? Math.round(lim(d.min + (q.volt(f('P')) - d.y0) * (d.max - d.min) / ((d.y1 - d.y0) || 1), d.min, d.max) * 10) / 10 : 0; }
-      case 'botao': return f('B') === 'AB' ? !!(sim.bt?.A && sim.bt?.B) : !!sim.bt?.[f('B')]; case 'interno': { const a = sim.amb || AMB(), k = f('S') || ''; return Math.round(k.startsWith('temp') ? a.t : k.startsWith('light') ? a.l : k.startsWith('sound') ? a.s : k.startsWith('comp') ? a.b : k.includes('.X') ? a.x : a.y); }
+      case 'botao': { const t = q.botoes(); return f('B') === 'AB' ? !!(t.A && t.B) : !!t[f('B')]; } case 'interno': return q.interno(interno_(f('S')));
     } return 0;
   },
   anda(i, x, y) { x = lim(x, -290, 290); y = lim(y, -230, 230); if (i.can.on) this.risca(i, i.x, i.y, x, y); i.x = x; i.y = y; },
@@ -176,12 +179,12 @@ const Palco = {
     switch (b.type) {
       case 'led': case 'dig_esc': q.liga(f('P'), +f('V')); return; case 'led_brilho': case 'ana_esc': q.pwm(f('P'), n('V')); return; case 'servo': q.servo(f('P'), n('V')); return; case 'led_rgb': ['R', 'G', 'B'].forEach((k, j) => q.liga(f(k), +String(f('C'))[j])); return;
       case 'ponte': case 'ponte_p': { const v = b.type === 'ponte' ? lim(n('V'), -100, 100) : 0; q.pwm(f('A'), Math.max(0, v)); q.pwm(f('B'), Math.max(0, -v)); return; }
-      case 'nota_a': { q.tom(f('P'), +f('N')); yield* this.espera(n('T') / 1000); q.tom(f('P'), 0); return; } case 'nota': { sim.nota(+f('N')); yield* this.espera(n('T') / 1000); sim.nota(0); return; }
+      case 'nota_a': { q.tom(f('P'), +f('N')); yield* this.espera(n('T') / 1000); q.tom(f('P'), 0); return; } case 'nota': { q.nota(+f('N')); yield* this.espera(n('T') / 1000); q.nota(0); return; }
       case 'icone': q.tela(imagem(ICO[f('I')] || '0')); return; case 'seta': q.tela(imagem(SETA[f('I')] || '0')); return; case 'limpa_t': q.tela(Array(25).fill(0)); return; case 'desenho': q.tela(Array.from({ length: 25 }, (_, k) => { const v = f('L' + (k / 5 | 0) + k % 5); return v === true || v === 'TRUE' ? 255 : 0; })); return;
-      case 'numero_t': case 'texto_t': { const s = t('V'); if (sim.ptx === s && sim.pfib && !sim.pfib.fim) return; sim.ptx = s; q.escreve(s); return; } case 'barras': q.tela(); M['led.plotBarGraph'][2](sim, n('V'), n('M')); return;
-      case 'lcd': { const l = q.lcd(); l.setCursor(Math.round(n('X')), +f('Y')); l.print(t('V')); return; } case 'lcd_l': q.lcd().clear(); return;
-      case 'rb_motor': sim.mot(EN['robotbit.Motors.' + f('M')], n('V')); return; case 'rb_dois': sim.mot(EN['robotbit.Motors.' + f('M')], n('V')); sim.mot(EN['robotbit.Motors.' + f('N')], n('W')); return; case 'rb_para': sim.rb(); for (let k = 1; k < 5; k++) sim.mot(k, 0); return;
-      case 'rb_servo': sim.rb(); sim.sv[+f('S').slice(1)] = lim(n('V'), 0, 180); return; case 'rb_cor': q.rgb(-1, cor('C')); return; case 'rb_px': q.rgb(+f('I') - 1, cor('C')); return;
+      case 'numero_t': case 'texto_t': { const s = t('V'); if (sim?.ptx === s && sim.pfib && !sim.pfib.fim) return; if (sim) sim.ptx = s; q.escreve(s); return; } case 'barras': q.barras(n('V'), n('M')); return;
+      case 'lcd': q.lcdEsc(n('X'), +f('Y'), t('V')); return; case 'lcd_l': q.lcdLimpa(); return;
+      case 'rb_motor': q.motor(EN['robotbit.Motors.' + f('M')], n('V')); return; case 'rb_dois': q.motor(EN['robotbit.Motors.' + f('M')], n('V')); q.motor(EN['robotbit.Motors.' + f('N')], n('W')); return; case 'rb_para': q.motores0(); return;
+      case 'rb_servo': q.servoR(+f('S').slice(1), n('V')); return; case 'rb_cor': q.rgb(-1, cor('C')); return; case 'rb_px': q.rgb(+f('I') - 1, cor('C')); return;
     }
   },
   // ---------- sons do palco ----------

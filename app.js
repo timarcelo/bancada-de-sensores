@@ -378,7 +378,7 @@ let au, osc, gan; function som(f) { if (!au) return; f = mudo ? 0 : f; if (f) os
 function roda() {
   const pal = P.palco.on; if (Blocos.tm) Blocos.salva(); if (Palco.tm) Palco.salva(); ligando = null; $('err').hidden = true; linhas(); try { au ??= new AudioContext(); au.resume(); if (!osc) { osc = au.createOscillator(); osc.type = 'square'; gan = au.createGain(); gan.gain.value = 0; osc.connect(gan).connect(au.destination); osc.start(); } } catch { }
   const B = placa(); if (B && T[B.t].mb) B.p.amb = { ...AMB(), ...(B.p.amb || {}) }; try { sim = new Sim(P, pal ? familia() === 'mb' ? '' : 'void setup() {}\nvoid loop() { delay(20); }' : P.code[familia()]); } catch (e) { sim = null; mostraErro(e); return; }
-  $('run').textContent = 'Parar'; $('run').classList.add('on'); $('warn').innerHTML = ''; serV = ''; $('out').textContent = ''; if (!pal && !B && !P.comps.some(c => c.t === 'bat')) sim.avisa('v', 'Não há placa nem bateria na bancada.'); tela(true); ambiente(true); if (!$('env').hidden || !$('frente').hidden) enquadra(); ult = 0; if (pal) { Palco.comeca(); if (B && Palco.usaPlaca()) { Palco.antes = Palco.pa; Palco.aba('desk'); } } requestAnimationFrame(passo);
+  $('run').textContent = 'Parar'; $('run').classList.add('on'); $('warn').innerHTML = ''; serV = ''; $('out').textContent = ''; if (!pal && !B && !P.comps.some(c => c.t === 'bat')) sim.avisa('v', 'Não há placa nem bateria na bancada.'); tela(true); ambiente(true); if (!$('env').hidden || !$('frente').hidden) enquadra(); ult = 0; if (pal) { Palco.comeca(); if (B && !Elo.pronta && Palco.usaPlaca()) { Palco.antes = Palco.pa; Palco.aba('desk'); } } requestAnimationFrame(passo);
 }
 function para() { sim = null; Palco.para(); if (Palco.antes) { Palco.aba(Palco.antes); Palco.antes = null; } tela(); som(0); $('run').textContent = 'Simular'; $('run').classList.remove('on'); $('env').hidden = true; P.comps.forEach(c => { c.on = false; c.burnt = false; c.calor = 0; c.pq = null; c.rl = false; c.hb = null; c.v5 = false; c.vis = null; c.tc = null; c.cart = null; c.lcd = null; c.L = null; }); circuito(); }
 function passo(t) {
@@ -427,7 +427,7 @@ document.querySelectorAll('[data-close]').forEach(q => q.onclick = () => q.close
 function tudo(g) { circuito(); inspetor(); editor(); Palco.visao(); if (g) guarda(); }
 try { meus = (JSON.parse(localStorage.getItem('bancada-sensores')) || []).map(limpaDef).filter(Boolean); feitas = new Set(JSON.parse(localStorage.getItem('bancada-missoes')) || []); } catch { }
 try { P = limpaP(JSON.parse(localStorage.getItem('bancada-projeto'))); if (!P.comps.length && !P.palco.on) P = null; } catch { P = null; }
-P ||= monta('carro'); Palco.liga(); paleta(); guia(); tudo(); enquadra(); { let w = 0; const ro = new ResizeObserver(() => { const r = cv.getBoundingClientRect(); if (Math.abs(r.width - w) > 60) { w = r.width; enquadra(); } Blocos.ajusta(); if ($('icur') && sel?.c?.t === 'sen') curva($('icur'), defs(sel.c.p.def), +sel.c.p.x); }); ro.observe(cv); ro.observe($('side')); }
+P ||= monta('carro'); Palco.liga(); Conexao.liga(); paleta(); guia(); tudo(); enquadra(); { let w = 0; const ro = new ResizeObserver(() => { const r = cv.getBoundingClientRect(); if (Math.abs(r.width - w) > 60) { w = r.width; enquadra(); } Blocos.ajusta(); if ($('icur') && sel?.c?.t === 'sen') curva($('icur'), defs(sel.c.p.def), +sel.c.p.x); }); ro.observe(cv); ro.observe($('side')); }
 
 // ---------- salvar imagem em PNG ----------
 { let quer = 'c', arq = null, vez = 0, fontes;

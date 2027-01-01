@@ -112,7 +112,7 @@ body.full #side{position:fixed;inset:0;z-index:30;background:var(--bg)}
 #palcoA{grid-area:pst;border-left:1.5px solid var(--line);display:flex;flex-direction:column;background:var(--bg)}
 #pblk{grid-area:pblk;display:flex;flex-direction:column;background:var(--bg)}#pqm{padding:5px 14px;min-height:44px;display:flex;align-items:center;gap:8px;border-bottom:1.5px solid var(--line)}#pqm img{width:34px;height:32px;object-fit:contain}#pqm b{font-weight:600}
 #pb{flex:1;position:relative;min-height:0;overflow:hidden}#pb .blocklyTreeRow{height:34px;line-height:34px;margin-bottom:2px}#pb .blocklyTreeLabel{font-size:15px}
-#pbar{display:flex;gap:6px;align-items:center;padding:6px 10px}#pbar button{min-height:36px;padding:2px 12px}#ppg{background:#177a45;border-color:#177a45;color:#fff}#ppg.on{box-shadow:0 0 0 3px #7fd6a4}#pps{background:#c8201c;border-color:#c8201c;color:#fff}#pxy{margin-left:auto;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums;white-space:pre}
+#pbar{display:flex;gap:6px;align-items:center;padding:6px 10px}#pbar button{min-height:36px;padding:2px 9px;font-size:15px;white-space:nowrap;flex:none}@media(max-width:420px){#pbar{gap:4px;padding:6px}#pbar button{padding:2px 7px;font-size:14px}}#ppg{background:#177a45;border-color:#177a45;color:#fff}#ppg.on{box-shadow:0 0 0 3px #7fd6a4}#pps{background:#c8201c;border-color:#c8201c;color:#fff}#pcon{margin-left:auto}#pcon.on{background:#177a45;border-color:#177a45;color:#fff}#dcon .cx{border:1.5px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 12px}#dcon h3{font-size:18px;margin:0 0 6px}#dcon p{margin:0 0 8px}#dcon ol{margin:0 0 8px;padding-left:22px}#dcon a.bt{display:inline-flex;align-items:center;min-height:40px;padding:4px 14px;border-radius:6px;background:var(--y);color:#fff;font-weight:600;text-decoration:none}#coa [aria-pressed=true]{background:var(--y);border-color:var(--y);color:#fff}#pxy{position:absolute;right:16px;bottom:6px;pointer-events:none;background:#ffffffcc;border-radius:4px;padding:0 5px;color:#465a80!important;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums;white-space:pre}
 #pcx_{position:relative;padding:0 10px;display:flex;justify-content:center}#pcv{display:block;width:100%;aspect-ratio:4/3;background:#fff;border:1.5px solid var(--line);border-radius:8px;touch-action:none;user-select:none;-webkit-user-select:none}
 #pperg{position:absolute;left:20px;right:20px;bottom:10px;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px}#pperg label{flex:1 0 100%;font-weight:600;font-size:15px}#pperg input{flex:1;width:auto}
 #pav{color:var(--red);font-size:14px;font-weight:600;padding:4px 12px 0}#pav:empty{display:none}
@@ -132,13 +132,21 @@ body.pgr #palcoA{position:fixed;inset:0;z-index:30;border:0}body.pgr #pab{displa
 @media(max-width:600px){.seg{flex:1 1 150px}.seg button{flex:1}.pco header h1{display:none}.pco #ex{flex:1 1 100px;min-width:100px;width:100px}}
 </style>
 <section id="pblk" aria-label="Blocos do personagem" hidden><div id="pqm"><span id="pqn" style="display:contents"></span><button id="pam" type="button">Ampliar</button></div><div id="pb"></div></section>
-<section id="palcoA" aria-label="Palco" hidden><div id="pbar"><button id="ppg" aria-label="Começar">▶ Começar</button><button id="pps" aria-label="Parar">■ Parar</button><span id="pxy"></span><button id="pgra">Tela cheia</button></div>
-<div id="pcx_"><canvas id="pcv" width="960" height="720" tabindex="0" aria-label="Palco com os personagens"></canvas><form id="pperg" hidden><label id="ppq" for="ppi"></label><input id="ppi" maxlength="100" autocomplete="off"><button class="pri">Responder</button></form></div>
+<section id="palcoA" aria-label="Palco" hidden><div id="pbar"><button id="ppg" aria-label="Começar">▶ Começar</button><button id="pps" aria-label="Parar">■ Parar</button><button id="pcon" type="button">Conectar placa</button><button id="pgra">Tela cheia</button></div>
+<div id="pcx_"><canvas id="pcv" width="960" height="720" tabindex="0" aria-label="Palco com os personagens"></canvas><span id="pxy"></span><form id="pperg" hidden><label id="ppq" for="ppi"></label><input id="ppi" maxlength="100" autocomplete="off"><button class="pri">Responder</button></form></div>
 <div id="ptec"></div><p id="pav" role="status" style="margin:0"></p>
 <div id="pab" role="tablist"><button role="tab" data-p="pblk">Blocos</button><button role="tab" data-p="pper">Personagens</button><button role="tab" data-p="desk">Circuito</button></div></section>
 <section id="pper" aria-label="Personagens" hidden><div class="fig" id="pl"></div>
 <div class="cam"><label>Nome<input id="pnome" maxlength="24"></label><label>x<input id="pcx" type="number"></label><label>y<input id="pcy" type="number"></label><label>Tamanho %<input id="pct" type="number"></label><label class="v"><input type="checkbox" id="pcv_">Aparece</label><button id="pdup" type="button">Duplicar</button><button id="pdel" type="button">Excluir</button></div>
 <h2>Fantasias <button id="pfdel" type="button">Excluir fantasia</button></h2><div class="fig p" id="pfa"></div><h2>Cenários <button id="pudel" type="button">Excluir cenário</button></h2><div class="fig p" id="pfu"></div></section>
+<dialog id="dcon" aria-labelledby="dch" style="max-width:640px"><div class="dh"><h2 id="dch">Conectar placa de verdade</h2><button data-close>Fechar</button></div><div style="padding:18px 20px">
+<p id="cono" style="color:var(--red);font-weight:600" hidden></p><div class="row" id="coa" role="group" aria-label="Placa" style="margin-top:0"><button type="button" data-c="ard">Arduino Uno</button><button type="button" data-c="mb">micro:bit V2</button></div>
+<div id="coard"><div class="cx"><h3>1. Grave o programa de conexão (só na primeira vez)</h3><p>Copie, cole na IDE do Arduino e clique em Carregar. Se o HC-05 estiver ligado, solte os fios dos pinos 0 e 1 antes de gravar.</p><div class="row" style="margin:0"><button type="button" id="coc">Copiar programa</button><button type="button" id="cob">Baixar .ino</button></div></div>
+<div class="cx"><h3>2. Conecte</h3><p>Feche a IDE do Arduino, clique no botão e escolha a porta da placa.</p><div class="row" style="margin:0"><button type="button" class="pri" id="cou1">Conectar por USB</button><button type="button" class="pri" id="cohc">Conectar pelo HC-05</button></div>
+<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Como ligar o HC-05</summary><ol style="margin-top:8px"><li>VCC no 5V e GND no GND.</li><li>TXD do HC-05 no pino 0 (RX) do Arduino.</li><li>RXD do HC-05 no pino 1 (TX), passando por um divisor: resistor de 1 kΩ entre o pino 1 e o RXD, e 2 kΩ entre o RXD e o GND. O RXD trabalha com 3,3 V.</li><li>Nas configurações de Bluetooth do aparelho, pareie o HC-05. A senha costuma ser 1234 ou 0000.</li><li>O cabo USB pode ficar só para alimentar a placa. Não use USB e HC-05 para conversar ao mesmo tempo.</li></ol></details></div></div>
+<div id="comb" hidden><div class="cx"><h3>1. Grave o programa de conexão (só na primeira vez)</h3><p>O link abre o programa pronto no MakeCode. Ligue a micro:bit no cabo USB e clique em Download. Ela mostra um rostinho feliz quando está pronta.</p><a class="bt" target="_blank" rel="noopener" href="https://makecode.microbit.org/#pub:https://github.com/timarcelo/bancada-de-sensores/conexao-microbit">Abrir no MakeCode</a></div>
+<div class="cx"><h3>2. Conecte</h3><p>Por Bluetooth não precisa parear: clique no botão e escolha “BBC micro:bit”.</p><div class="row" style="margin:0"><button type="button" class="pri" id="cou2">Conectar por USB</button><button type="button" class="pri" id="coble">Conectar por Bluetooth</button></div></div></div>
+<p id="coe" role="status" style="font-weight:600;min-height:24px"></p><div class="row" style="margin:0"><button type="button" id="cot" hidden>Testar a placa</button><button type="button" id="cod" hidden>Desconectar</button></div></div></dialog>
 <dialog id="dbib" aria-labelledby="dbh"><div class="dh"><h2 id="dbh"></h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><div class="row" id="dbg" role="group" aria-label="Categoria" style="margin-top:0"></div><div id="dbl"></div><p id="dbm" role="alert" style="color:var(--red);font-weight:600;min-height:24px;margin:8px 0"></p><label class="f" style="margin:0">Ou usar uma imagem sua<input type="file" id="dbf" accept="image/png,image/jpeg,image/webp"></label></div></dialog>
 <style>
 dialog{border:0;border-radius:10px;background:var(--bg);color:var(--ink);padding:0;width:min(920px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto}
@@ -174,14 +182,15 @@ dialog::backdrop{background:#000a}
 <dialog id="per" style="max-width:440px"><form id="perf" style="padding:20px"><p id="perm" style="margin:0 0 12px;font-weight:600"></p><input id="peri" maxlength="24" aria-label="Resposta" autocomplete="off"><div class="row" style="margin-bottom:0"><button class="pri">Continuar</button><button type="button" data-close>Cancelar</button></div></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/blockly.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/msg/pt-br.js"></script>
-<script src="compilador.js?v=2701010827"></script>
-<script src="simulador.js?v=2701010827"></script>
-<script src="microbit.js?v=2701010827"></script>
-<script src="kit.js?v=2701010827"></script>
-<script src="blocos.js?v=2701010827"></script>
-<script src="zippzy.js?v=2701010827"></script>
-<script src="figuras.js?v=2701010827"></script>
-<script src="atores.js?v=2701010827"></script>
-<script src="palco.js?v=2701010827"></script>
-<script src="app.js?v=2701010827"></script>
+<script src="compilador.js?v=2701010831"></script>
+<script src="simulador.js?v=2701010831"></script>
+<script src="microbit.js?v=2701010831"></script>
+<script src="kit.js?v=2701010831"></script>
+<script src="blocos.js?v=2701010831"></script>
+<script src="zippzy.js?v=2701010831"></script>
+<script src="figuras.js?v=2701010831"></script>
+<script src="atores.js?v=2701010831"></script>
+<script src="palco.js?v=2701010831"></script>
+<script src="conexao.js?v=2701010831"></script>
+<script src="app.js?v=2701010831"></script>
 </body></html>
