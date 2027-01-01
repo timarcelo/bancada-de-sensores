@@ -38,7 +38,7 @@ const novoPer = (k, x = 0, y = 0, n) => { const d = PERS[k]; return { id: 'p' + 
 const palcoVazio = () => ({ on: false, fi: 0, fu: [{ n: 'Branco', s: 'branco' }], per: [novoPer('zippzy')], vars: [] });
 function limpaPalco(j) {
   const p = palcoVazio(); if (!j || typeof j !== 'object' || !Array.isArray(j.per)) return p; p.on = !!j.on; const ids = new Set();
-  const figs = (a, c) => (Array.isArray(a) ? a : []).slice(0, FAMAX).filter(f => f && figOk(f.s, c)).map(f => ({ n: tx(f.n, 24) || 'imagem', s: f.s }));
+  const figs = (a, c) => (Array.isArray(a) ? a : []).slice(0, FAMAX).filter(f => f && figOk(f.s, c)).map(f => ({ n: tx(f.n, 40) || 'imagem', s: f.s }));
   const fu = figs(j.fu, true); if (fu.length) p.fu = fu; p.fi = nu(j.fi, 0, 0, p.fu.length - 1) | 0;
   p.vars = (Array.isArray(j.vars) ? j.vars : []).slice(0, 100).filter(v => v && typeof v.id === 'string' && typeof v.name === 'string').map(v => ({ id: v.id.slice(0, 40), name: v.name.slice(0, 40) }));
   const L = j.per.slice(0, PALMAX).map(c => { if (!c) return; const fa = figs(c.fa); if (!fa.length) return; const o = { id: /^\w{1,16}$/.test(c.id) && !ids.has(c.id) ? c.id : 'p' + uid(), n: tx(c.n, 24) || 'Personagem', x: nu(c.x, 0, -300, 300), y: nu(c.y, 0, -240, 240), d: nu(c.d, 90, -180, 180), t: nu(c.t, 100, 5, 500), v: c.v !== false, r: 'ltn'.includes(c.r) && c.r ? c.r : 'l', fa, fi: nu(c.fi, 0, 0, fa.length - 1) | 0, b: c.b?.blocks ? c.b : est([], b('p_band')) }; ids.add(o.id); return o; }).filter(Boolean);
