@@ -121,7 +121,7 @@ body.full #side{position:fixed;inset:0;z-index:30;background:var(--bg)}
 #pper{grid-area:pin;overflow:auto;padding:10px 12px;border-left:1.5px solid var(--line);background:var(--bg)}#pper h2{font-size:16px;margin:12px 0 6px;display:flex;align-items:center;gap:8px}#pper h2 button{min-height:32px;padding:0 10px;font-size:14px;margin-left:auto}
 .fig{display:flex;flex-wrap:wrap;gap:6px}.fig button{width:84px;height:82px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:13px;font-weight:500;line-height:1.15;position:relative}.fig img{width:100%;height:50px;object-fit:contain;pointer-events:none}.fig span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fig [aria-pressed=true]{outline:3px solid var(--y);outline-offset:-2px}.fig b{font-size:28px;line-height:46px;color:var(--y)}.fig.p button{width:64px;height:58px}.fig.p b{line-height:44px}.fig i{position:absolute;left:5px;top:2px;font:600 12px Barlow,sans-serif}#pfu button{width:76px}#pfu img{border-radius:3px}
 .cam{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:10px;font-size:14px}.cam label{display:grid;gap:2px}.cam input:not([type=checkbox]){min-height:36px;width:70px;padding:2px 8px}.cam #pnome{width:130px}.cam button{min-height:36px;padding:2px 12px}.cam .v{display:flex;gap:6px;align-items:center;min-height:36px}.cam .v input{width:20px;height:20px;margin:0}
-#dbg button{min-height:36px;padding:2px 12px}#dbg:empty{display:none}#dbg [aria-pressed=true]{background:var(--y);border-color:var(--y);color:#fff}
+#dbgrp button{min-height:36px;padding:2px 12px}#dbgrp:empty{display:none}#dbgrp [aria-pressed=true]{background:var(--y);border-color:var(--y);color:#fff}
 #dbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}#dbl.largo{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}#dbl button{padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;font-weight:500;line-height:1.2}#dbl img{width:100%;height:84px;object-fit:contain}#dbl.largo img{height:auto;aspect-ratio:4/3;border-radius:4px}
 body.pco{--pl:clamp(330px,min(38vw,66vh),660px);grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) var(--pl)!important;grid-template-areas:"top top" "pblk pst" "pblk pin"!important}.pco #pal,.pco #side{display:none!important}.pco #desk{grid-area:pin;border-left:1.5px solid var(--line)}
 .pco #tools #foto,.pco #zo,.pco #zi,.pco header #run,.pco header #envia{display:none}.pco #tools button{min-height:32px;font-size:14px}.pco #warn{display:none}body.pco:not([data-pa=desk]) #desk,body.pco:not([data-pa=pper]) #pper{visibility:hidden;pointer-events:none}
@@ -167,7 +167,7 @@ body.pgr #palcoA{position:fixed;inset:0;z-index:30;border:0}body.pgr #pab{displa
 <div id="emb"><p>Ligue a micro:bit no cabo USB. O programa do circuito fica gravado nela e funciona sem o computador.</p><div class="row"><button type="button" class="pri" id="evai">Enviar pela USB</button><button type="button" id="ehex">Baixar .hex</button><button type="button" id="elim">Limpar a placa</button></div><p style="font-size:14px;color:var(--soft)">O envio troca o programa que está na placa. Limpar a placa apaga o programa dela e deixa a tela vazia. Para voltar a usar a micro:bit com o Palco, abra Conectar placa e grave de novo o programa de conexão.</p></div>
 <div id="eard"><p>O Arduino Uno ainda não grava direto daqui. Copie o código, cole na IDE do Arduino e clique em Carregar.</p><div class="row"><button type="button" class="pri" id="ecop">Copiar código</button><button type="button" id="eino">Baixar .ino</button></div></div>
 <progress id="epb" max="1" style="width:100%;height:16px;accent-color:var(--y)" hidden></progress><p id="ees" role="status" style="font-weight:600;min-height:24px;margin:8px 0 0"></p></div></dialog>
-<dialog id="dbib" aria-labelledby="dbh"><div class="dh"><h2 id="dbh"></h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><div class="row" id="dbg" role="group" aria-label="Categoria" style="margin-top:0"></div><div id="dbl"></div><p id="dbm" role="alert" style="color:var(--red);font-weight:600;min-height:24px;margin:8px 0"></p><div class="row"><button type="button" id="dbd">Desenhar do zero</button></div><label class="f" style="margin:0">Ou usar uma imagem sua<input type="file" id="dbf" accept="image/png,image/jpeg,image/webp"></label></div></dialog>
+<dialog id="dbib" aria-labelledby="dbh"><div class="dh"><h2 id="dbh"></h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><div class="row" id="dbgrp" role="group" aria-label="Categoria" style="margin-top:0"></div><div id="dbl"></div><p id="dbm" role="alert" style="color:var(--red);font-weight:600;min-height:24px;margin:8px 0"></p><div class="row"><button type="button" id="dbd">Desenhar do zero</button></div><label class="f" style="margin:0">Ou usar uma imagem sua<input type="file" id="dbf" accept="image/png,image/jpeg,image/webp"></label></div></dialog>
 <style>
 dialog{border:0;border-radius:10px;background:var(--bg);color:var(--ink);padding:0;width:min(920px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto}
 dialog::backdrop{background:#000a}
@@ -216,12 +216,12 @@ addEventListener('DOMContentLoaded',()=>{const d=document.createElement('div');d
 <script src="figuras.js"></script>
 <script src="atores.js"></script>
 <script src="kitzippzy.js"></script>
-<script src="palco.js"></script>
-<script src="ia.js?t=2"></script>
+<script src="palco.js?t=3"></script>
+<script src="ia.js?t=3"></script>
 <script src="conexao.js"></script>
 <script src="enviar.js"></script>
-<script src="mochila.js"></script>
-<script src="pintor.js"></script>
+<script src="mochila.js?t=3"></script>
+<script src="pintor.js?t=3"></script>
 <script src="matematica.js"></script>
-<script src="app.js"></script>
+<script src="app.js?t=3"></script>
 </body></html>
