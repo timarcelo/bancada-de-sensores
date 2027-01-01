@@ -4,7 +4,7 @@ const Mochila = {
   itens: [], aberta: false, arr: null, MAX: 20,
   // ---------- dados ----------
   le() { try { this.itens = JSON.parse(localStorage.getItem('bancada-mochila')) || []; } catch { } if (!Array.isArray(this.itens)) this.itens = []; this.itens = this.itens.filter(i => i?.b?.type && typeof i.s === 'string').slice(0, this.MAX); },
-  grava() { try { localStorage.setItem('bancada-mochila', JSON.stringify(this.itens)); } catch { avisoApp('A mochila está cheia. Apague alguns blocos dela.'); } },
+  grava() { try { localStorage.setItem('bancada-mochila', JSON.stringify(this.itens)); } catch { this.diz('A mochila está cheia. Apague alguns blocos dela.'); } },
   anda(b, f) { if (!b || typeof b !== 'object') return; if (b.type) f(b); for (const k in b) if (k !== 'fields') this.anda(b[k], f); },
   vars(b, L) { const ids = new Set(); this.anda(b, q => { for (const v of Object.values(q.fields || {})) if (v?.id) ids.add(v.id); }); return L.filter(v => ids.has(v.id)).map(v => ({ id: v.id, name: v.name })); },
   troca(b, v) { // liga as variáveis do bloco às do projeto, criando as que faltam
@@ -14,26 +14,27 @@ const Mochila = {
   serve(b, fam) { let r = true; const pl = new Set([...PBL.Placa, ...PBL.Robotbit]); this.anda(b, q => { if (pl.has(q.type) || PB[q.type]?.[4]) r = false; }); return r || fam === familia(); },
   // ---------- o que dá para fazer com um grupo de blocos ----------
   pega(bl) { // estado e desenho do bloco, com tudo que está embaixo dele
-    const ws = Palco.ws, b = Blockly.serialization.blocks.save(bl, { addNextBlocks: true, saveIds: false, addCoordinates: false }), t = bl.getHeightWidth(), g = bl.getSvgRoot().cloneNode(true), w = Math.ceil(t.width) + 8, h = Math.ceil(t.height) + 12; g.removeAttribute('transform'); g.removeAttribute('style'); g.classList.remove('blocklyDragging', 'blocklySelected'); for (const q of g.querySelectorAll('.blocklySelected')) q.classList.remove('blocklySelected');
+    const ws = Palco.ws, b = Blockly.serialization.blocks.save(bl, { addNextBlocks: true, saveIds: false, addCoordinates: false }), t = bl.getHeightWidth(), g = bl.getSvgRoot().cloneNode(true), w = Math.ceil(t.width) + 8, h = Math.ceil(t.height) + 12; g.removeAttribute('transform'); g.removeAttribute('style'); for (const q of [g, ...g.querySelectorAll('*')]) { q.classList.remove('blocklyDragging', 'blocklySelected'); q.removeAttribute('id'); } for (const q of g.querySelectorAll('path[fill="none"][filter]')) q.remove();
     return { b, v: this.vars(b, ws.getAllVariables().map(v => ({ id: v.getId(), name: v.name }))), f: familia(), w, h, s: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -6 ${w} ${h}">${g.outerHTML}</svg>` };
   },
-  poe(i) { if (this.itens.length >= this.MAX) { avisoApp(`A mochila guarda até ${this.MAX} grupos de blocos. Apague algum.`); return; } this.itens.push(i); this.grava(); this.abre(true); $('mlis').scrollLeft = 1e6; },
+  poe(i) { if (this.itens.length >= this.MAX) { this.diz(`A mochila guarda até ${this.MAX} grupos de blocos. Apague algum.`); return; } this.itens.push(i); this.grava(); this.abre(true); $('mlis').scrollLeft = 1e6; this.diz('Blocos guardados na mochila.'); },
   copia(c, i) {
-    if (!this.serve(i.b, i.f)) { avisoApp('Esses blocos são de outra placa e não funcionam neste projeto.'); return; }
+    if (!this.serve(i.b, i.f)) { this.diz('Esses blocos são de outra placa e não funcionam neste projeto.'); return; }
     antes(1); const b = this.troca(i.b, i.v), L = c.b?.blocks?.blocks || []; let y = 30; for (const q of L) { let n = 0; this.anda(q, () => n++); y = Math.max(y, (q.y || 0) + 70 + n * 46); } b.x = 40; b.y = L.length ? y : 30;
-    c.b = { ...c.b, blocks: { languageVersion: 0, ...c.b?.blocks, blocks: [...L, b] } }; guarda(); Palco.teclas(); avisoApp(`Blocos copiados para ${c.n}.`); const e = $('pl').querySelector(`[data-per="${c.id}"]`); e?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], 350);
+    c.b = { ...c.b, blocks: { languageVersion: 0, ...c.b?.blocks, blocks: [...L, b] } }; guarda(); Palco.teclas(); this.diz(`Blocos copiados para ${c.n}.`); const e = $('pl').querySelector(`[data-per="${c.id}"]`); e?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], 350);
   },
   solta(i, x, y) { // põe os blocos da mochila no editor
-    if (!this.serve(i.b, i.f)) { avisoApp('Esses blocos são de outra placa e não funcionam neste projeto.'); return; }
+    if (!this.serve(i.b, i.f)) { this.diz('Esses blocos são de outra placa e não funcionam neste projeto.'); return; }
     const ws = Palco.ws, r = ws.getInjectionDiv().getBoundingClientRect(), o = ws.getOriginOffsetInPixels(); for (const v of i.v) if (!P.palco.vars.some(q => q.id === v.id)) { const q = ws.getAllVariables().find(q => q.name.toLowerCase() === v.name.toLowerCase()); if (!q && !ws.getVariableById(v.id)) ws.createVariable(v.name, '', v.id); }
-    if (Palco.tm) Palco.salva(); const b = this.troca(i.b, i.v); try { Blockly.serialization.blocks.append({ ...b, x: (x - r.left - o.x) / ws.scale, y: (y - r.top - o.y) / ws.scale }, ws, { recordUndo: true }); } catch (e) { console.error(e); avisoApp('Não consegui usar esses blocos aqui.'); }
+    if (Palco.tm) Palco.salva(); const b = this.troca(i.b, i.v); try { Blockly.serialization.blocks.append({ ...b, x: (x - r.left - o.x) / ws.scale, y: (y - r.top - o.y) / ws.scale }, ws, { recordUndo: true }); } catch (e) { console.error(e); this.diz('Não consegui usar esses blocos aqui.'); }
   },
   // ---------- tela ----------
+  diz(m) { const o = $('mdiz'); o.textContent = m; o.hidden = false; clearTimeout(this.td); this.td = setTimeout(() => { o.hidden = true; }, 3200); },
   classe() { return Palco.ws ? Palco.ws.getInjectionDiv().className.replace('injectionDiv', '') : ''; },
   abre(v) { this.aberta = v; $('moch').classList.toggle('ab', v); this.pinta(); requestAnimationFrame(() => Palco.ajusta()); },
   pinta() {
     $('mbt').textContent = `Mochila (${this.itens.length})`; $('mbt').setAttribute('aria-expanded', this.aberta); $('mlis').hidden = !this.aberta; if (!this.aberta) return;
-    $('mlis').className = this.classe(); $('mlis').innerHTML = this.itens.map((i, k) => { const e = Math.min(1, 74 / i.h, 190 / i.w); return `<div class="mi_" data-k="${k}"><button type="button" class="mb_" aria-label="Usar blocos ${k + 1}" style="width:${Math.max(56, Math.round(i.w * e) + 16)}px"><span style="width:${Math.round(i.w * e)}px;height:${Math.round(i.h * e)}px">${i.s}</span></button><button type="button" class="mx_" aria-label="Apagar blocos ${k + 1} da mochila">×</button></div>`; }).join('') || '<p>Arraste blocos para cá. Eles ficam guardados neste navegador e servem em outros personagens e projetos.</p>';
+    $('mlis').className = this.classe(); $('mlis').innerHTML = this.itens.map((i, k) => { const e = Math.min(1, 74 / i.h, 190 / i.w); return `<div class="mi_" data-k="${k}"><button type="button" class="mb_" aria-label="Usar blocos ${k + 1}" style="width:${Math.max(56, Math.round(i.w * e) + 36)}px"><span style="width:${Math.round(i.w * e)}px;height:${Math.round(i.h * e)}px">${i.s}</span></button><button type="button" class="mx_" aria-label="Apagar blocos ${k + 1} da mochila">×</button></div>`; }).join('') || '<p>Arraste blocos para cá. Eles ficam guardados neste navegador e servem em outros personagens e projetos.</p>';
   },
   alvo(x, y) { const L = document.elementsFromPoint(x, y); for (const e of L) { const q = e.closest?.('#pl [data-per]'); if (q) return q.dataset.per === Palco.sel && !this.arr?.item ? null : q; if (e.closest?.('#moch')) return this.arr?.item ? null : $('moch'); if (this.arr?.item && e.closest?.('#pb')) return $('pb'); } return null; },
   fantasma(x, y) {

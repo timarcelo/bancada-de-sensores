@@ -132,9 +132,9 @@ body.pgr #palcoA{position:fixed;inset:0;z-index:30;border:0}body.pgr #pab{displa
 @media(max-width:600px){.seg{flex:1 1 150px}.seg button{flex:1}.pco header h1{display:none}.pco #ex{flex:1 1 100px;min-width:100px;width:100px}}
 </style>
 <style>#moch{flex:none;border-top:1.5px solid var(--line);background:var(--bg)}#mbt{width:100%;border:0;border-radius:0;min-height:36px;padding:2px 12px}#mlis{display:flex;gap:8px;overflow-x:auto;padding:4px 10px 10px;height:112px;align-items:center}#mlis p{margin:0 auto;color:var(--soft);font-size:15px;max-width:460px;text-align:center}
-.mi_{position:relative;flex:none}.mb_{height:92px;padding:8px;display:flex;align-items:center;justify-content:center;touch-action:pan-x;cursor:grab}.mb_ span{display:block;pointer-events:none}.mb_ svg{width:100%;height:100%;display:block;overflow:visible}.mx_{position:absolute;right:2px;top:2px;min-height:26px;width:26px;padding:0;line-height:1;border-radius:50%}
-#mfan{position:fixed;left:0;top:0;z-index:60;pointer-events:none;opacity:.88;display:none}#mfan svg{display:block;overflow:visible}body.marr #moch,body.marr #pl [data-per]:not([aria-pressed=true]){outline:3px dashed #58a0ff;outline-offset:-3px}body.marr .alvo{outline:4px solid #177a45!important;background:#d9f2e3!important;color:#12203f}body.marr{user-select:none;-webkit-user-select:none}</style>
-<section id="pblk" aria-label="Blocos do personagem" hidden><div id="pqm"><span id="pqn" style="display:contents"></span><button id="pam" type="button">Ampliar</button></div><div id="pb"></div><div id="moch"><button id="mbt" type="button" aria-expanded="false" aria-controls="mlis">Mochila (0)</button><div id="mlis" hidden></div></div></section>
+.mi_{position:relative;flex:none}.mb_{height:92px;padding:8px 26px 8px 8px;display:flex;align-items:center;justify-content:center;touch-action:pan-x;cursor:grab}.mb_ span{display:block;pointer-events:none}.mb_ svg{width:100%;height:100%;display:block;overflow:visible}.mx_{position:absolute;right:3px;top:3px;min-height:26px;width:26px;padding:0;line-height:1;border-radius:50%}
+#pblk{position:relative}#mdiz{position:absolute;left:50%;bottom:160px;transform:translateX(-50%);z-index:20;background:#17181a;color:#fff;border-radius:8px;padding:8px 16px;font-size:16px;text-align:center;pointer-events:none;max-width:90%}#mfan{position:fixed;left:0;top:0;z-index:60;pointer-events:none;opacity:.88;display:none}#mfan svg{display:block;overflow:visible}body.marr #moch,body.marr #pl [data-per]:not([aria-pressed=true]){outline:3px dashed #58a0ff;outline-offset:-3px}body.marr .alvo{outline:4px solid #177a45!important;background:#d9f2e3!important;color:#12203f}body.marr{user-select:none;-webkit-user-select:none}</style>
+<section id="pblk" aria-label="Blocos do personagem" hidden><div id="pqm"><span id="pqn" style="display:contents"></span><button id="pam" type="button">Ampliar</button></div><div id="pb"></div><div id="mdiz" role="status" hidden></div><div id="moch"><button id="mbt" type="button" aria-expanded="false" aria-controls="mlis">Mochila (0)</button><div id="mlis" hidden></div></div></section>
 <section id="palcoA" aria-label="Palco" hidden><div id="pbar"><button id="ppg" aria-label="Começar">▶ Começar</button><button id="pps" aria-label="Parar">■ Parar</button><button id="pcon" type="button">Conectar placa</button><button id="pgra">Tela cheia</button></div>
 <div id="pcx_"><canvas id="pcv" width="960" height="720" tabindex="0" aria-label="Palco com os personagens"></canvas><span id="pxy"></span><form id="pperg" hidden><label id="ppq" for="ppi"></label><input id="ppi" maxlength="100" autocomplete="off"><button class="pri">Responder</button></form></div>
 <div id="ptec"></div><p id="pav" role="status" style="margin:0"></p>
@@ -190,18 +190,18 @@ dialog::backdrop{background:#000a}
 <dialog id="per" style="max-width:440px"><form id="perf" style="padding:20px"><p id="perm" style="margin:0 0 12px;font-weight:600"></p><input id="peri" maxlength="24" aria-label="Resposta" autocomplete="off"><div class="row" style="margin-bottom:0"><button class="pri">Continuar</button><button type="button" data-close>Cancelar</button></div></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/blockly.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/msg/pt-br.js"></script>
-<script src="compilador.js?v=2701011148"></script>
-<script src="simulador.js?v=2701011148"></script>
-<script src="microbit.js?v=2701011148"></script>
-<script src="kit.js?v=2701011148"></script>
-<script src="blocos.js?v=2701011148"></script>
-<script src="zippzy.js?v=2701011148"></script>
-<script src="figuras.js?v=2701011148"></script>
-<script src="atores.js?v=2701011148"></script>
-<script src="kitzippzy.js?v=2701011148"></script>
-<script src="palco.js?v=2701011148"></script>
-<script src="conexao.js?v=2701011148"></script>
-<script src="enviar.js?v=2701011148"></script>
-<script src="mochila.js?v=2701011148"></script>
-<script src="app.js?v=2701011148"></script>
+<script src="compilador.js?v=2701011151"></script>
+<script src="simulador.js?v=2701011151"></script>
+<script src="microbit.js?v=2701011151"></script>
+<script src="kit.js?v=2701011151"></script>
+<script src="blocos.js?v=2701011151"></script>
+<script src="zippzy.js?v=2701011151"></script>
+<script src="figuras.js?v=2701011151"></script>
+<script src="atores.js?v=2701011151"></script>
+<script src="kitzippzy.js?v=2701011151"></script>
+<script src="palco.js?v=2701011151"></script>
+<script src="conexao.js?v=2701011151"></script>
+<script src="enviar.js?v=2701011151"></script>
+<script src="mochila.js?v=2701011151"></script>
+<script src="app.js?v=2701011151"></script>
 </body></html>
