@@ -50,7 +50,7 @@ const Envio = {
   bib() { return this.carga ??= Promise.all([import(BIBMB + 'usb/index.js/+esm'), import(BIBMB + 'universal-hex/index.js/+esm')]).catch(e => { this.carga = null; throw Error('rede'); }); },
   trava(v) { this.ocupado = v; for (const i of ['evai', 'ehex', 'cogr', 'elim']) $(i).disabled = v || i !== 'ehex' && !navigator.usb; },
   async grava(faz, pronto) {
-    if (this.ocupado) return; this.trava(true);
+    if (this.ocupado || GravaUno.ocupado) return; this.trava(true);
     try {
       if (sim) para(); this.diz('Preparando…', 0, null); const [u, h] = await this.bib();
       if (!this.usb) { this.usb = u.createUSBConnection({ pauseOnHidden: false, deviceSelectionMode: u.DeviceSelectionMode.UseAnyAllowed }); await this.usb.initialize(); }
@@ -71,9 +71,9 @@ const Envio = {
   },
   liga() {
     const dentro = (() => { try { return self !== top; } catch { return true; } })();
-    $('envia').onclick = () => {
+    $('envia').onclick = () => { $('unov').hidden = !GravaUno.hex;
       const mb = familia() === 'mb'; this.eco = null; $('emb').hidden = !mb; $('eard').hidden = mb; if (!this.ocupado) this.diz(''); this.trava(this.ocupado);
-      $('eno').hidden = !mb || !!navigator.usb && !dentro; $('eno').textContent = dentro ? 'Aqui dentro o navegador pode bloquear a gravação. Abra o simulador em timarcelo.github.io/bancada-de-sensores' : 'Este navegador não grava pela USB. Use o Chrome ou o Edge, ou baixe o arquivo .hex.';
+      $('eno').hidden = !!(mb ? navigator.usb : navigator.serial) && !dentro; $('eno').textContent = dentro ? 'Aqui dentro o navegador pode bloquear a gravação. Abra o simulador em timarcelo.github.io/bancada-de-sensores' : 'Este navegador não grava pela USB. Use o Chrome ou o Edge no computador.';
       if (mb && navigator.usb && !dentro) this.bib().catch(() => { }); $('denv').showModal();
     };
     $('evai').onclick = () => this.grava(s => this.monta(s), 'Pronto! O programa está na micro:bit e funciona mesmo sem o computador.'); $('ehex').onclick = () => this.baixa();

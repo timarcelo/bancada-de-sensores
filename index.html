@@ -145,7 +145,7 @@ body.pgr #palcoA{position:fixed;inset:0;z-index:90;border:0}body.pgr #pab{displa
 <h2>Fantasias <button id="pfed" type="button">Editar fantasia</button><button id="pfdel" type="button" style="margin-left:0">Excluir fantasia</button></h2><div class="fig p" id="pfa"></div><h2>Cenários <button id="pued" type="button">Editar cenário</button><button id="pudel" type="button" style="margin-left:0">Excluir cenário</button></h2><div class="fig p" id="pfu"></div><h2>Inteligência artificial <button id="iatr" type="button">Treinar minha IA</button></h2></section>
 <dialog id="dcon" aria-labelledby="dch" style="max-width:640px"><div class="dh"><h2 id="dch">Conectar placa de verdade</h2><button data-close>Fechar</button></div><div style="padding:18px 20px">
 <p id="cono" style="color:var(--red);font-weight:600" hidden></p><div class="row" id="coa" role="group" aria-label="Placa" style="margin-top:0"><button type="button" data-c="ard">Arduino Uno</button><button type="button" data-c="mb">micro:bit V2</button></div>
-<div id="coard"><div class="cx"><h3>1. Grave o programa de conexão (só na primeira vez)</h3><p>Copie, cole na IDE do Arduino e clique em Carregar. Se o HC-05 estiver ligado, solte os fios dos pinos 0 e 1 antes de gravar.</p><div class="row" style="margin:0"><button type="button" id="coc">Copiar programa</button><button type="button" id="cob">Baixar .ino</button></div></div>
+<div id="coard"><div class="cx"><h3>1. Grave o programa de conexão (só na primeira vez)</h3><p>Ligue o Arduino no cabo USB, feche a IDE do Arduino e clique no botão. Se o HC-05 estiver ligado, solte os fios dos pinos 0 e 1 antes de gravar.</p><div class="row" style="margin:0"><button type="button" class="pri" id="unog">Gravar no Arduino</button></div><details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Gravar pela IDE do Arduino</summary><p style="margin:8px 0">Copie, cole na IDE e clique em Carregar.</p><div class="row" style="margin:0"><button type="button" id="coc">Copiar programa</button><button type="button" id="cob">Baixar .ino</button></div></details></div>
 <div class="cx"><h3>2. Conecte</h3><p>Feche a IDE do Arduino, clique no botão e escolha a porta da placa.</p><div class="row" style="margin:0"><button type="button" class="pri" id="cou1">Conectar por USB</button><button type="button" class="pri" id="cohc">Conectar pelo HC-05</button></div>
 <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Como ligar o HC-05</summary><ol style="margin-top:8px"><li>VCC no 5V e GND no GND.</li><li>TXD do HC-05 no pino 0 (RX) do Arduino.</li><li>RXD do HC-05 no pino 1 (TX), passando por um divisor: resistor de 1 kΩ entre o pino 1 e o RXD, e 2 kΩ entre o RXD e o GND. O RXD trabalha com 3,3 V.</li><li>Nas configurações de Bluetooth do aparelho, pareie o HC-05. A senha costuma ser 1234 ou 0000.</li><li>O cabo USB pode ficar só para alimentar a placa. Não use USB e HC-05 para conversar ao mesmo tempo.</li></ol></details></div></div>
 <div id="comb" hidden><div class="cx"><h3>1. Grave o programa de conexão (só na primeira vez)</h3><p>Ligue a micro:bit no cabo USB e clique no botão. Ela mostra um rostinho feliz quando está pronta.</p><div class="row" style="margin:0"><button type="button" class="pri" id="cogr">Gravar na micro:bit</button><a class="bt" target="_blank" rel="noopener" href="https://makecode.microbit.org/#pub:https://github.com/timarcelo/bancada-de-sensores/palco-microbit">Abrir no MakeCode</a></div></div>
@@ -172,7 +172,7 @@ body.pgr #palcoA{position:fixed;inset:0;z-index:90;border:0}body.pgr #pab{displa
 <dialog id="denv" aria-labelledby="deh" style="max-width:600px"><div class="dh"><h2 id="deh">Enviar para a placa</h2><button data-close>Fechar</button></div><div style="padding:18px 20px">
 <p id="eno" style="color:var(--red);font-weight:600" hidden></p>
 <div id="emb"><p>Ligue a micro:bit no cabo USB. O programa do circuito fica gravado nela e funciona sem o computador.</p><div class="row"><button type="button" class="pri" id="evai">Enviar pela USB</button><button type="button" id="ehex">Baixar .hex</button><button type="button" id="elim">Limpar a placa</button></div><p style="font-size:14px;color:var(--soft)">O envio troca o programa que está na placa. Limpar a placa apaga o programa dela e deixa a tela vazia. Para voltar a usar a micro:bit com o Palco, clique em Placa, no Palco, e grave de novo o programa de conexão.</p></div>
-<div id="eard"><p>O Arduino Uno ainda não grava direto daqui. Copie o código, cole na IDE do Arduino e clique em Carregar.</p><div class="row"><button type="button" class="pri" id="ecop">Copiar código</button><button type="button" id="eino">Baixar .ino</button></div></div>
+<div id="eard"><h3 style="margin:0 0 4px">Com a IDE do Arduino</h3><p style="margin-top:0">Copie o código, cole na IDE e clique em Carregar.</p><div class="row"><button type="button" class="pri" id="ecop">Copiar código</button><button type="button" id="eino">Baixar .ino</button></div><h3 style="margin:18px 0 4px">Sem a IDE: gravar um arquivo .hex</h3><p style="margin-top:0">O professor monta o arquivo em um computador com a IDE (Sketch, Exportar binário compilado) e passa para a turma. Aqui ele vai direto para o Arduino Uno.</p><div class="row"><button type="button" id="unoh">Escolher arquivo .hex</button><button type="button" class="pri" id="unov" hidden>Gravar no Arduino</button></div><input type="file" id="unof" accept=".hex" hidden></div>
 <progress id="epb" max="1" style="width:100%;height:16px;accent-color:var(--y)" hidden></progress><p id="ees" role="status" style="font-weight:600;min-height:24px;margin:8px 0 0"></p></div></dialog>
 <dialog id="dbib" aria-labelledby="dbh"><div class="dh"><h2 id="dbh"></h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><div class="row" id="dbgrp" role="group" aria-label="Categoria" style="margin-top:0"></div><div id="dbl"></div><p id="dbm" role="alert" style="color:var(--red);font-weight:600;min-height:24px;margin:8px 0"></p><div class="row"><button type="button" id="dbd">Desenhar do zero</button></div><label class="f" style="margin:0">Ou usar uma imagem sua<input type="file" id="dbf" accept="image/png,image/jpeg,image/webp"></label></div></dialog>
 <style>
@@ -217,26 +217,27 @@ dialog::backdrop{background:#000a}
 <dialog id="per" style="max-width:440px"><form id="perf" style="padding:20px"><p id="perm" style="margin:0 0 12px;font-weight:600"></p><input id="peri" maxlength="24" aria-label="Resposta" autocomplete="off"><div class="row" style="margin-bottom:0"><button class="pri">Continuar</button><button type="button" data-close>Cancelar</button></div></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/blockly.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/msg/pt-br.js"></script>
-<script src="compilador.js?v=2701020832"></script>
-<script src="simulador.js?v=2701020832"></script>
-<script src="microbit.js?v=2701020832"></script>
-<script src="kit.js?v=2701020832"></script>
-<script src="blocos.js?v=2701020832"></script>
-<script src="jogosmb.js?v=2701020832"></script>
-<script src="zippzy.js?v=2701020832"></script>
-<script src="figuras.js?v=2701020832"></script>
-<script src="atores.js?v=2701020832"></script>
-<script src="kitzippzy.js?v=2701020832"></script>
-<script src="palco.js?v=2701020832"></script>
-<script src="ia.js?v=2701020832"></script>
-<script src="dupla.js?v=2701020832"></script>
-<script src="funcoes.js?v=2701020832"></script>
-<script src="sb3.js?v=2701020832"></script>
-<script src="sb3sai.js?v=2701020832"></script>
-<script src="conexao.js?v=2701020832"></script>
-<script src="enviar.js?v=2701020832"></script>
-<script src="mochila.js?v=2701020832"></script>
-<script src="pintor.js?v=2701020832"></script>
-<script src="matematica.js?v=2701020832"></script>
-<script src="app.js?v=2701020832"></script>
+<script src="compilador.js?v=2701020913"></script>
+<script src="simulador.js?v=2701020913"></script>
+<script src="microbit.js?v=2701020913"></script>
+<script src="kit.js?v=2701020913"></script>
+<script src="blocos.js?v=2701020913"></script>
+<script src="jogosmb.js?v=2701020913"></script>
+<script src="zippzy.js?v=2701020913"></script>
+<script src="figuras.js?v=2701020913"></script>
+<script src="atores.js?v=2701020913"></script>
+<script src="kitzippzy.js?v=2701020913"></script>
+<script src="palco.js?v=2701020913"></script>
+<script src="ia.js?v=2701020913"></script>
+<script src="dupla.js?v=2701020913"></script>
+<script src="funcoes.js?v=2701020913"></script>
+<script src="sb3.js?v=2701020913"></script>
+<script src="sb3sai.js?v=2701020913"></script>
+<script src="conexao.js?v=2701020913"></script>
+<script src="enviar.js?v=2701020913"></script>
+<script src="gravauno.js?v=2701020913"></script>
+<script src="mochila.js?v=2701020913"></script>
+<script src="pintor.js?v=2701020913"></script>
+<script src="matematica.js?v=2701020913"></script>
+<script src="app.js?v=2701020913"></script>
 </body></html>
