@@ -95,6 +95,7 @@ const Fn = {
 
 // ---------- plotagem na tela da micro:bit, pelo Palco ----------
 for (const k of ['pl_liga', 'pl_desl', 'pl_troca', 'pl_ponto']) { PBL.Placa.push(k); TIPB.add(k); }
+for (const k of ['np_c', 'np_px', 'np_rgb', 'np_apaga']) { PBL.Robotbit.push(k); TIPB.add(k); }
 // ---------- encaixe no Palco ----------
 {
   const val0 = Palco.val, faz0 = Palco.faz, def0 = Palco.define, cx0 = Palco.caixa, bl0 = Palco.blocos;
@@ -109,6 +110,7 @@ for (const k of ['pl_liga', 'pl_desl', 'pl_troca', 'pl_ponto']) { PBL.Placa.push
     } return 0;
   };
   Palco.faz = function* (b, i, th) {
+    if (/^np_/.test(b.type)) { const q = this.placa(); if (!q) return; const h = c => parseInt(String(c || '#000000').slice(1), 16) || 0, n = k => lim(Math.round(this.nv(b, k, i)), 0, 255); if (b.type === 'np_px') q.rgb(+fld(b, 'I') - 1, h(fld(b, 'C'))); else q.rgb(-1, b.type === 'np_c' ? h(fld(b, 'C')) : b.type === 'np_rgb' ? n('R') << 16 | n('G') << 8 | n('B') : 0); return; }
     if (/^pl_/.test(b.type)) { const q = this.placa(), k = led(b, i); if (!q || k < 0) return; const m = mtz(q); m[k] = b.type === 'pl_liga' ? 255 : b.type === 'pl_desl' ? 0 : m[k] ? 0 : 255; q.tela(m); return; }
     if (!/^(li|fn)_/.test(b.type)) { yield* faz0.call(this, b, i, th); return; } const R = this.R, id = fld(b, 'L'), v = k => this.v(b, k, i), l = () => Fn.li(id);
     switch (b.type) {
