@@ -35,7 +35,7 @@ const TIPB = new Set([...Object.keys(PB), ...Object.values(PBL).flat()]);
 
 const FAMAX = 120; // fantasias por personagem
 const novoPer = (k, x = 0, y = 0, n) => { const d = PERS[k]; return { id: 'p' + Math.random().toString(36).slice(2, 9), n: n || d.n, x, y, d: 90, t: 100, v: true, r: d.r || 'l', fi: 0, fa: d.c.map((c, i) => ({ n: c[0], s: k + '/' + i })), b: est([], b('p_band')) }; };
-const palcoVazio = () => ({ on: false, fi: 0, fu: [{ n: 'Branco', s: 'branco' }], per: [novoPer('zippzy')], vars: [] });
+const palcoVazio = () => ({ on: false, fi: 0, fu: [{ n: 'Branco', s: 'branco' }], per: [novoPer('zippzy')], vars: [], lis: [], fun: [] });
 function limpaPalco(j) {
   const p = palcoVazio(); if (!j || typeof j !== 'object' || !Array.isArray(j.per)) return p; p.on = !!j.on; const ids = new Set();
   const figs = (a, c) => (Array.isArray(a) ? a : []).slice(0, FAMAX).filter(f => f && figOk(f.s, c)).map(f => ({ n: tx(f.n, 40) || 'imagem', s: f.s }));
@@ -43,7 +43,7 @@ function limpaPalco(j) {
   p.vars = (Array.isArray(j.vars) ? j.vars : []).slice(0, 100).filter(v => v && typeof v.id === 'string' && typeof v.name === 'string').map(v => ({ id: v.id.slice(0, 40), name: v.name.slice(0, 40) }));
   const L = j.per.slice(0, PALMAX).map(c => { if (!c) return; const fa = figs(c.fa); if (!fa.length) return; const o = { id: /^\w{1,16}$/.test(c.id) && !ids.has(c.id) ? c.id : 'p' + uid(), n: tx(c.n, 24) || 'Personagem', x: nu(c.x, 0, -300, 300), y: nu(c.y, 0, -240, 240), d: nu(c.d, 90, -180, 180), t: nu(c.t, 100, 5, 500), v: c.v !== false, r: 'ltn'.includes(c.r) && c.r ? c.r : 'l', fa, fi: nu(c.fi, 0, 0, fa.length - 1) | 0, b: c.b?.blocks ? c.b : est([], b('p_band')) }; ids.add(o.id); return o; }).filter(Boolean);
   if (j.du === 'm' || j.du === 's') p.du = j.du; const ia = IA.limpa(j.ia); if (ia) p.ia = ia;
-  if (L.length || !j.per.length) p.per = L.length ? L : p.per; return p;
+  if (L.length || !j.per.length) p.per = L.length ? L : p.per; Fn.limpa(j, p); return p;
 }
 
 // ---------- comandos da placa (circuito simulado) ----------
@@ -86,7 +86,7 @@ const Palco = {
     if (!this.R) { const i = L.find(i => i.m === eu()); if (i) { const [w, h] = this.meia(i); g.strokeStyle = '#2f7bff'; g.lineWidth = 1.5; g.setLineDash([5, 4]); g.strokeRect(LP + i.x - w - 3, AP_ - i.y - h - 3, w * 2 + 6, h * 2 + 6); g.setLineDash([]); } }
     for (const i of L) if (i.v && i.fala) this.balao(g, i);
     if (this.R) { let y = 8; for (const id of this.R.mon) { const v = P.palco.vars.find(v => v.id === id); if (!v) continue; g.font = '600 13px Barlow, sans-serif'; const a = v.name, z = txt_(this.R.va[id] ?? 0), wa = g.measureText(a).width, wz = Math.max(26, g.measureText(z).width + 12); g.fillStyle = '#ffffffee'; g.strokeStyle = '#9db9e6'; g.lineWidth = 1; g.beginPath(); g.roundRect(8, y, wa + wz + 20, 24, 6); g.fill(); g.stroke(); g.fillStyle = '#0c1f42'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(a, 15, y + 12.5); g.fillStyle = '#1456c4'; g.beginPath(); g.roundRect(20 + wa, y + 3, wz, 18, 4); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(z, 20 + wa + wz / 2, y + 12.5); y += 28; } }
-    Dupla.cursores(g);
+    Fn.quadros(g); Dupla.cursores(g);
   },
   balao(g, i) {
     g.font = '500 14px Barlow, sans-serif'; const ls = []; let l = ''; for (const p of i.fala.t.slice(0, 300).split(/\s+/).flatMap(p => p.match(/.{1,22}/g) || [])) { if (l && g.measureText(l + ' ' + p).width > 150) { ls.push(l); l = p; } else l = l ? l + ' ' + p : p; } if (l) ls.push(l); if (!ls.length) return; ls.splice(9);
@@ -126,7 +126,7 @@ const Palco = {
     IA.passo(R); Dupla.passo(R);
     for (const i of R.inst) for (const b of this.tops(i)) if (b.type === 'p_quando') { const k = b.id + '|' + R.inst.indexOf(i), v = this.tenta(() => this.sim_(b, 'C', i)); if (v && !R.ql.get(k)) this.dispara(x => x === b, i, false); R.ql.set(k, v); }
     for (let k = 0; k < R.th.length && k < 600; k++) { const t = R.th[k]; if (t.fim || !R.vivo) continue; // quem começa por mensagem já anda neste quadro
-      try { if (t.g.next().done) t.fim = true; } catch (e) { t.fim = true; this.erro(e); } } R.th = R.th.filter(t => !t.fim);
+      try { R.at = t; if (t.g.next().done) t.fim = true; } catch (e) { t.fim = true; this.erro(e); } } R.at = null; R.th = R.th.filter(t => !t.fim);
   },
   tenta(f) { try { return f(); } catch (e) { this.erro(e); return 0; } },
   erro(e) { if (!(e instanceof ErroC)) console.error(e); sim?.avisa('pe' + e.message, e instanceof ErroC ? e.message : 'Um bloco do palco não funcionou: ' + e.message); },
@@ -156,7 +156,7 @@ const Palco = {
   },
   anda(i, x, y) { x = lim(x, -290, 290); y = lim(y, -230, 230); if (i.can.on) this.risca(i, i.x, i.y, x, y); i.x = x; i.y = y; },
   risca(i, a, b, c, d) { const g = this.R.pen.getContext('2d'); g.strokeStyle = i.can.cor; g.lineWidth = Math.max(1, i.can.esp); g.lineCap = 'round'; g.beginPath(); g.moveTo(LP + a, AP_ - b); g.lineTo(LP + c + (a === c && b === d ? .01 : 0), AP_ - d); g.stroke(); },
-  *espera(s) { const fim = this.R.t + s - 1e-6; do yield; while (this.R.t < fim); },
+  *espera(s) { if (this.R.sinc) return; const fim = this.R.t + s - 1e-6; do yield; while (this.R.t < fim); },
   *corre(b, i, th) { for (; b; b = b.next?.block) yield* this.faz(b, i, th); },
   *faz(b, i, th) {
     const R = this.R, f = k => fld(b, k), n = k => this.nv(b, k, i), t = k => this.tv(b, k, i), dentro = k => this.corre(ent(b, k), i, th); if (b.type.startsWith('ia_')) { yield* IA.faz(b, i); return; } if (b.type.startsWith('d_')) { yield* Dupla.faz(b, i); return; }
@@ -170,7 +170,7 @@ const Palco = {
       case 'p_apag': if (i.clone) { R.inst = R.inst.filter(j => j !== i); for (const x of R.th) if (x.i === i) x.fim = true; yield; } return;
       case 'p_mova': { const a = i.d * Math.PI / 180, k = n('N'); this.anda(i, i.x + Math.sin(a) * k, i.y + Math.cos(a) * k); return; } case 'p_gd': i.d = angulo(i.d + n('N')); return; case 'p_ge': i.d = angulo(i.d - n('N')); return; case 'p_dir': i.d = angulo(n('N')); return;
       case 'p_xy': this.anda(i, n('X'), n('Y')); return; case 'p_pol': { const a = n('A') * Math.PI / 180, r = n('R'); this.anda(i, Math.cos(a) * r, Math.sin(a) * r); return; } case 'p_vai': { const q = this.alvo(f('A'), i); if (q) this.anda(i, ...q); return; } case 'p_apo': { const q = this.alvo(f('A'), i); if (q && Math.hypot(q[0] - i.x, q[1] - i.y) > .5) i.d = angulo(Math.atan2(q[0] - i.x, q[1] - i.y) * 180 / Math.PI); return; }
-      case 'p_des': { const s = n('S'), x = n('X'), y = n('Y'), a = i.x, c = i.y, t0 = R.t; while (R.t - t0 < s) { const k = (R.t - t0) / s; this.anda(i, a + (x - a) * k, c + (y - c) * k); yield; } this.anda(i, x, y); return; }
+      case 'p_des': { const s = n('S'), x = n('X'), y = n('Y'), a = i.x, c = i.y, t0 = R.t; while (R.t - t0 < s && !R.sinc) { const k = (R.t - t0) / s; this.anda(i, a + (x - a) * k, c + (y - c) * k); yield; } this.anda(i, x, y); return; }
       case 'p_mx': this.anda(i, i.x + n('N'), i.y); return; case 'p_sx': this.anda(i, n('N'), i.y); return; case 'p_my': this.anda(i, i.x, i.y + n('N')); return; case 'p_sy': this.anda(i, i.x, n('N')); return; case 'p_rot': i.r = f('R'); return;
       case 'p_borda': { const [w, h] = this.meia(i), a = i.d * Math.PI / 180; let dx = Math.sin(a), dy = Math.cos(a), m = false; if (i.x + w > LP && dx > 0 || i.x - w < -LP && dx < 0) { dx = -dx; m = true; } if (i.y + h > AP_ && dy > 0 || i.y - h < -AP_ && dy < 0) { dy = -dy; m = true; } if (m) { i.d = angulo(Math.round(Math.atan2(dx, dy) * 1800 / Math.PI) / 10); this.anda(i, w < LP ? lim(i.x, w - LP, LP - w) : i.x, h < AP_ ? lim(i.y, h - AP_, AP_ - h) : i.y); } return; }
       case 'p_diga': case 'p_pensa': { const s = t('V'); i.fala = s ? { t: s, p: b.type === 'p_pensa' } : null; return; } case 'p_digas': { const q = i.fala = { t: t('V') }; yield* this.espera(n('S')); if (i.fala === q) i.fala = null; return; }

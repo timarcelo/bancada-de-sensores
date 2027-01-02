@@ -55,7 +55,7 @@ const CATC = { Eventos: '#1d4ed8', LEDs: '#b3372a', 'Tela de LEDs': '#1673a8', T
 
 function geraCodigo(est, fam) {
   const mb = fam === 'mb', tops = est?.blocks?.blocks || [], vars = Object.fromEntries((est?.variables || []).map(v => [v.id, v.name]));
-  const nomes = {}, usados = new Set(['x', 'balanca', 'HX711', 'piscarLED', 'oneWire', 'termometro', 'bmp', 'dstemp', 'BMP280', 'makerbit', 'IrReceiver', 'lerControle', 'lerCodigoIR', 'codigosIR', 'teclasIR', 'altitude', 'lerDS18B20', 'i', 'lcd', 'setup', 'loop', 'rtc', 'teclado', 'teclas', 'linhas', 'colunas', 'ultimaTecla', 'key', 'keypad4x4', 'MFRC522_SED', 'nfc', 'uid', 'rfid', 'codigo', 'ultimoNFC', 'lerRFID', 'lerNFC', 'lerTeclado', 'fita', 'cor', 'input', 'basic', 'pins', 'led', 'music', 'serial', ...Object.keys(TIPOS), ...Object.keys(FUNCS)]);
+  const nomes = {}, usados = new Set(['x', 'balanca', 'HX711', 'piscarLED', 'oneWire', 'termometro', 'bmp', 'dstemp', 'BMP280', 'makerbit', 'IrReceiver', 'lerControle', 'lerCodigoIR', 'codigosIR', 'teclasIR', 'altitude', 'lerDS18B20', 'i', 'lcd', 'setup', 'loop', 'rtc', 'teclado', 'teclas', 'linhas', 'colunas', 'ultimaTecla', 'key', 'keypad4x4', 'MFRC522_SED', 'nfc', 'uid', 'rfid', 'codigo', 'ultimoNFC', 'lerRFID', 'lerNFC', 'lerTeclado', 'fita', 'cor', 'input', 'basic', 'pins', 'led', 'game', 'Direction', 'LedSpriteProperty', 'music', 'serial', ...Object.keys(TIPOS), ...Object.keys(FUNCS)]);
   const limpo = (s, f = 'v') => { let n = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\W+/g, '_').replace(/^_+|_+$/g, ''); if (!n || /^\d/.test(n)) n = f + '_' + n; return n; };
   for (const id in vars) { let n = limpo(vars[id]), k = n, q = 2; while (usados.has(k)) k = n + q++; usados.add(k); nomes[id] = k; }
   const F = (b, k) => { const v = b.fields?.[k]; return v && typeof v === 'object' ? v.id : v; }, I = (b, k) => b.inputs?.[k]?.block || b.inputs?.[k]?.shadow;
@@ -63,6 +63,7 @@ function geraCodigo(est, fam) {
   const tv = {}, tipo = b => { if (!b) return 'long'; switch (b.type) { case 'txt': case 'juntar': case 'tecla': case 'ir_tecla': case 'rfa_cod': case 'rfa_uid': case 'nf_uid': case 'nf_uidev': case 'nf_ler': case 'rf_ler': case 'kp_ult': case 'kp_valor': case 'kp_key': return 'String'; case 'num': case 'math_number': return Number.isInteger(+F(b, b.type === 'num' ? 'N' : 'NUM')) ? 'long' : 'float'; case 'variables_get': return tv[F(b, 'VAR')] || 'long'; case 'conta': return F(b, 'O') === '/' || tipo(I(b, 'A')) === 'float' || tipo(I(b, 'B')) === 'float' ? 'float' : 'long'; case 'sensor': case 'dist': case 'tensao': case 'dht': case 'bal_peso': case 'ds18': case 'bmp': return 'float'; default: return 'long'; } };
   const anda = (b, f) => { for (; b; b = b.next?.block) { f(b); for (const k in b.inputs || {}) anda(I(b, k), f); } };
   for (let r = 0; r < 4; r++) tops.forEach(t => anda(t, b => { const v = F(b, 'VAR'); if (b.type === 'variables_set') { const t = tipo(I(b, 'VALUE')); if (t === 'String' || !tv[v] || tv[v] === 'long') tv[v] = t; } if (b.type === 'math_change' && tipo(I(b, 'DELTA')) === 'float' && tv[v] !== 'String') tv[v] = 'float'; }));
+  const spr = new Set(); tops.forEach(t => anda(t, b => { if (b.type === 'jg_cria') spr.add(F(b, 'VAR')); }));
   let kpp = KPP; tops.forEach(t => anda(t, b => { if (b.type === 'kp_init') kpp = Object.fromEntries(Object.keys(KPP).map(k => [k, F(b, k) || KPP[k]])); }));
   let ender = '39'; tops.forEach(t => anda(t, b => { if (b.type === 'lcd_end') ender = F(b, 'E'); }));
   let bal = mb ? { T: 'P1', K: 'P2' } : { T: '3', K: '2' }, balF = ''; tops.forEach(t => anda(t, b => { if (b.type === 'bal_ini') { bal = { T: F(b, 'T'), K: F(b, 'K') }; balF = I(b, 'F'); } }));
@@ -72,7 +73,8 @@ function geraCodigo(est, fam) {
   const P = p => mb ? `DigitalPin.${p}` : p, AP = p => mb ? `AnalogPin.${p}` : p, saida_ = p => { if (!mb) mode.set(p, 'OUTPUT'); }, ent = (p, m = 'INPUT') => { if (!mb && !mode.has(p)) mode.set(p, m); };
   const e = (b, k) => { const x = I(b, k); return x ? ex(x) : '0'; }, str = s => JSON.stringify(String(s ?? '')), S = (b, k) => { const x = I(b, k); if (!x) return '""'; return mb || tipo(x) === 'String' ? ex(x) : `String(${ex(x)})`; };
   const volt = p => mb ? `pins.analogReadPin(${AP(p)}) * 3.3 / 1023` : `analogRead(${p}) * 5.0 / 1023`;
-  const ex = b => {
+  const nomeV = (b, k) => nomes[F(b, k)] || 'personagem', jogoMB = b => MBJ[b.type](b, k => e(b, k), k => nomeV(b, k), k => F(b, k));
+  const ex = b => { if (mb && MBJ[b.type]) return jogoMB(b);
     switch (b.type) {
       case 'num': return String(+F(b, 'N') || 0); case 'math_number': return String(+F(b, 'NUM') || 0); case 'txt': return str(F(b, 'T')); case 'variables_get': return nomes[F(b, 'VAR')] || '0';
       case 'conta': return `(${!mb && F(b, 'O') === '/' ? '(float)' : ''}${e(b, 'A')} ${F(b, 'O')} ${e(b, 'B')})`; case 'comp': case 'eou': return `(${e(b, 'A')} ${F(b, 'O')} ${e(b, 'B')})`; case 'nao': return `!${e(b, 'A')}`;
@@ -101,7 +103,7 @@ function geraCodigo(est, fam) {
   const T1 = mb ? '    ' : '  ', ind = s => s.split('\n').map(l => l && T1 + l).join('\n');
   const corpo = b => { let s = ''; for (; b; b = b.next?.block) { const c = st(b); if (c) s += c + '\n'; } return s; }, chave = (h, b, k) => { const c = corpo(I(b, k)); return `${h} {\n${ind(c)}}`; };
   const st = b => {
-    const z = mb ? '' : ';', p = F(b, 'P');
+    const z = mb ? '' : ';', p = F(b, 'P'); if (mb && MBJ[b.type]) return jogoMB(b);
     switch (b.type) {
       case 'esperar': return mb ? `basic.pause(${e(b, 'T')})` : `delay(${e(b, 'T')});`; case 'variables_set': return `${nomes[F(b, 'VAR')]} = ${e(b, 'VALUE')}${z}`; case 'math_change': return `${nomes[F(b, 'VAR')]} += ${e(b, 'DELTA')}${z}`;
       case 'numero_t': return `basic.showNumber(${e(b, 'V')})`; case 'texto_t': return `basic.showString("" + ${e(b, 'V')})`.replace('("" + "', '("'); case 'icone': return `basic.showIcon(IconNames.${F(b, 'I')})`; case 'seta': return `basic.showArrow(ArrowNames.${F(b, 'I')})`; case 'limpa_t': return 'basic.clearScreen()';
@@ -142,7 +144,7 @@ function geraCodigo(est, fam) {
   const cd = b => { const x = I(b, 'C') ? e(b, 'C') : 'false'; return /^\(.*\)$/.test(x) ? x : `(${x})`; };
   const pega = t => tops.filter(b => b.type === t).map(b => corpo(I(b, 'DO')));
   const ini = pega('iniciar').join(''), sem = pega('sempre');
-  const dv = Object.entries(nomes).map(([id, n]) => mb ? `let ${n} = ${tv[id] === 'String' ? '""' : 0}` : `${tv[id] || 'long'} ${n} = ${tv[id] === 'String' ? '""' : 0};`).join('\n');
+  const dv = Object.entries(nomes).map(([id, n]) => mb ? spr.has(id) ? `let ${n}: game.LedSprite = null` : `let ${n} = ${tv[id] === 'String' ? '""' : 0}` : `${tv[id] || 'long'} ${n} = ${tv[id] === 'String' ? '""' : 0};`).join('\n');
   if (mb) {
     const ev = tops.map(b => b.type === 'ao_botao' ? `input.onButtonPressed(Button.${F(b, 'B')}, function () {\n${ind(corpo(I(b, 'DO')))}})` : b.type === 'nf_quando' ? (nfA(), `nfc.onCardDetected(function (uid: string) {\n${ind(corpo(I(b, 'DO')))}})`) : b.type === 'kp_quando' || b.type === 'kp_texto' ? (kpA(), `keypad4x4.${b.type === 'kp_texto' ? 'iniciar(function (texto: string)' : 'onKeyPressed(function (key: string)'} {\n${ind(corpo(I(b, 'DO')))}})`) : b.type === 'ao_gesto' ? `input.onGesture(Gesture.${F(b, 'G')}, function () {\n${ind(corpo(I(b, 'DO')))}})` : '').filter(Boolean);
     return [...aux.values(), dv, [...pre.values()].join('\n'), ...ev, ini.trimEnd(), ...sem.map(c => `basic.forever(function () {\n${ind(c)}})`)].filter(Boolean).join('\n') + '\n';
@@ -163,7 +165,7 @@ const Blocos = {
       if (B.Blocks[tp] && f === 'mb') continue;
       B.Blocks[tp] = {
         init() {
-          const j = { message0: msg, args0: args.map(a => !a ? { type: 'input_dummy' } : a.o ? typeof a.o === 'function' ? { type: 'field_input', name: '_', text: '' } : { type: 'field_dropdown', name: a.k, options: typeof a.o === 'string' ? pinosDe(Blocos.fam)[a.o] : a.o } : a.s ? { type: 'input_statement', name: a.k } : a.b ? { type: 'input_value', name: a.k, check: 'Boolean' } : a.c ? { type: 'field_checkbox', name: a.k, checked: false } : 'n' in a ? { type: 'field_number', name: a.k, value: 0 } : 't' in a ? { type: 'field_input', name: a.k, text: a.t } : { type: 'input_value', name: a.k }), colour: CATC[cat], inputsInline: tp !== 'desenho' };
+          const j = { message0: msg, args0: args.map(a => !a ? { type: 'input_dummy' } : a.o ? typeof a.o === 'function' ? { type: 'field_input', name: '_', text: '' } : { type: 'field_dropdown', name: a.k, options: typeof a.o === 'string' ? pinosDe(Blocos.fam)[a.o] : a.o } : a.va ? { type: 'field_variable', name: a.k, variable: a.vn } : a.s ? { type: 'input_statement', name: a.k } : a.b ? { type: 'input_value', name: a.k, check: 'Boolean' } : a.c ? { type: 'field_checkbox', name: a.k, checked: false } : 'n' in a ? { type: 'field_number', name: a.k, value: 0 } : 't' in a ? { type: 'field_input', name: a.k, text: a.t } : { type: 'input_value', name: a.k }), colour: CATC[cat], inputsInline: tp !== 'desenho' };
           if (tp === 'sensor') { this.appendDummyInput().appendField('sensor').appendField(new B.FieldDropdown(sensLin), 'S').appendField('no pino').appendField(new B.FieldDropdown(pinosDe(Blocos.fam).a), 'P'); this.setColour(j.colour); this.setOutput(true, null); return; }
           if (forma === 's') { j.previousStatement = null; j.nextStatement = null; } else if (forma !== 'h') j.output = forma === 'b' ? 'Boolean' : forma === 'n' ? 'Number' : 'String';
           this.jsonInit(j); if (forma === 'h') this.hat = 'cap';

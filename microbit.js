@@ -191,7 +191,7 @@ const compilaMC = src => carregaJS(new ParserMC(tokMC(src)).program());
 // ---- comportamento da placa dentro do simulador ----
 Object.assign(Sim.prototype, {
   iniciaMB(code) {
-    this.mx = Array(25).fill(0); this.ev = {}; this.bt = {}; this.sv = {}; this.mv = [0, 0, 0, 0]; this.px = null; this.fb = []; this.brilho = 255; this.serOn = true; this.amb = this.uno.p.amb;
+    this.mx = Array(25).fill(0); this.jg = null; this.ev = {}; this.bt = {}; this.sv = {}; this.mv = [0, 0, 0, 0]; this.px = null; this.fb = []; this.brilho = 255; this.serOn = true; this.amb = this.uno.p.amb;
     this.fibra(() => compilaMC(code)(this, HM)); this.gen = this.escalona();
   },
   fibra(f) { const o = { g: f(), wake: this.now }; this.fb.push(o); return o; },

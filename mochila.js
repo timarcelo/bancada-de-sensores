@@ -9,13 +9,13 @@ const Mochila = {
   vars(b, L) { const ids = new Set(); this.anda(b, q => { for (const v of Object.values(q.fields || {})) if (v?.id) ids.add(v.id); }); return L.filter(v => ids.has(v.id)).map(v => ({ id: v.id, name: v.name })); },
   troca(b, v) { // liga as variáveis do bloco às do projeto, criando as que faltam
     const c = structuredClone(b), L = P.palco.vars, de = {}; for (const q of v) { const o = L.find(x => x.id === q.id) || L.find(x => x.name.toLowerCase() === q.name.toLowerCase()); if (o) de[q.id] = o.id; else { L.push({ ...q }); de[q.id] = q.id; } }
-    this.anda(c, q => { for (const f of Object.values(q.fields || {})) if (f?.id && de[f.id]) f.id = de[f.id]; }); return c;
+    this.anda(c, q => { for (const f of Object.values(q.fields || {})) if (f?.id && de[f.id]) f.id = de[f.id]; if (/^li_/.test(q.type) && q.fields?.L && !Fn.lista(q.fields.L)) { const n = tx(q.data, 30) || 'lista'; let l = P.palco.lis.find(l => l.n.toLowerCase() === n.toLowerCase()); if (!l) P.palco.lis.push(l = { id: 'l' + uid(), n, v: [] }); q.fields.L = l.id; } delete q.data; }); Fn.ajeita(c); return c;
   },
   serve(b, fam) { let r = true; const pl = new Set([...PBL.Placa, ...PBL.Robotbit]); this.anda(b, q => { if (pl.has(q.type) || PB[q.type]?.[4]) r = false; }); return r || fam === familia(); },
   // ---------- o que dá para fazer com um grupo de blocos ----------
   pega(bl) { // estado e desenho do bloco, com tudo que está embaixo dele
     const ws = Palco.ws, b = Blockly.serialization.blocks.save(bl, { addNextBlocks: true, saveIds: false, addCoordinates: false }), t = bl.getHeightWidth(), g = bl.getSvgRoot().cloneNode(true), w = Math.ceil(t.width) + 8, h = Math.ceil(t.height) + 12; g.removeAttribute('transform'); g.removeAttribute('style'); for (const q of [g, ...g.querySelectorAll('*')]) { q.classList.remove('blocklyDragging', 'blocklySelected'); q.removeAttribute('id'); } for (const q of g.querySelectorAll('path[fill="none"][filter]')) q.remove();
-    return { b, v: this.vars(b, ws.getAllVariables().map(v => ({ id: v.getId(), name: v.name }))), f: familia(), w, h, s: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -6 ${w} ${h}">${g.outerHTML}</svg>` };
+    this.anda(b, q => { if (q.fields?.L && /^li_/.test(q.type)) q.data = Fn.lista(q.fields.L)?.n; }); return { b, v: this.vars(b, ws.getAllVariables().map(v => ({ id: v.getId(), name: v.name }))), f: familia(), w, h, s: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -6 ${w} ${h}">${g.outerHTML}</svg>` };
   },
   poe(i) { if (this.itens.length >= this.MAX) { this.diz(`A mochila guarda até ${this.MAX} grupos de blocos. Apague algum.`); return; } this.itens.push(i); this.grava(); this.abre(true); $('mlis').scrollLeft = 1e6; this.diz('Blocos guardados na mochila.'); },
   copia(c, i) {
