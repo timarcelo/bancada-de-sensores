@@ -70,7 +70,7 @@ function campoMtz(B) {
     constructor(v) { super(B.Field.SKIP_SETUP); this.SERIALIZABLE = true; this.CURSOR = 'pointer'; this.q = []; this.setValue(/^[01]{25}$/.test(v) ? v : '0'.repeat(25)); }
     static fromJson(o) { return new CampoMtz(o.value); }
     initView() { const g = this.fieldGroup_; this.q = []; cria(S.RECT, { x: 0, y: 0, width: L_, height: L_, rx: 9, fill: '#ffffff' }, g); for (let k = 0; k < 25; k++) this.q.push(cria(S.RECT, { x: M_ + k % 5 * (T + V), y: M_ + (k / 5 | 0) * (T + V), width: T, height: T, rx: 5, 'stroke-width': 1.5 }, g)); this.pinta(); }
-    pinta() { const v = this.getValue() || ''; this.q.forEach((r, k) => { const on = v[k] === '1'; r.setAttribute('fill', on ? '#ff2a2a' : '#e3eaf6'); r.setAttribute('stroke', on ? '#b00d0d' : '#b4c3dc'); }); }
+    pinta() { const v = this.getValue() || ''; this.q.forEach((r, k) => { const on = v[k] === '1'; r.style.fill = on ? '#ff2a2a' : '#e3eaf6'; r.style.stroke = on ? '#b00d0d' : '#b4c3dc'; }); }
     updateSize_() { this.size_ = new B.utils.Size(L_, L_); } getSize() { this.updateSize_(); return this.size_; } render_() { this.pinta(); this.updateSize_(); }
     doClassValidation_(v) { return /^[01]{25}$/.test(v) ? v : null; }
     getText_() { return '▦'; } applyColour() { } isClickable() { return super.isClickable() && !this.getSourceBlock()?.isInFlyout; }

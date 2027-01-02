@@ -201,33 +201,33 @@ dialog::backdrop{background:#000a}
 </div><div><svg id="prev" aria-label="Aparência do sensor"></svg><div class="f" style="margin-top:12px">Símbolo<div class="sw ic" id="s_ic"></div></div><div class="f">Cor da placa<div class="sw" id="s_co"></div></div>
 <h3 style="font-size:18px">Curva do sensor</h3><svg id="cur"></svg><p id="serr" role="alert"></p>
 <div class="row"><button class="pri" id="s_ok">Salvar e pôr na bancada</button><button type="button" id="s_del">Excluir sensor</button></div></div></form></dialog>
-<dialog id="dshare" aria-labelledby="dhh"><div class="dh"><h2 id="dhh">Salvar ou abrir projeto</h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><p style="margin-top:0">Este texto contém o circuito, o programa e os sensores criados. Baixe o arquivo para guardar ou enviar à turma. Para abrir, escolha o arquivo aqui embaixo ou cole o texto e clique em Abrir. O navegador também guarda sozinho o último projeto neste aparelho.</p><textarea id="pj" spellcheck="false" aria-label="Texto do projeto"></textarea><p id="pjm" role="status" style="min-height:24px;margin:6px 0;font-weight:600"></p><div class="row"><button class="pri" id="pbaixa">Baixar projeto (.json)</button><button id="psb3">Baixar para o Scratch (.sb3)</button><button id="pcopy">Copiar texto</button><button id="popen">Abrir o texto colado</button><button id="pnew">Novo projeto</button><button id="pimg">Salvar imagem</button></div><label class="f">Ou abrir de um arquivo (.json daqui ou .sb3 do Scratch e do PictoBlox)<input type="file" id="pfile" accept=".json,.txt,.sb3,.sb2"></label></div></dialog>
+<dialog id="dshare" aria-labelledby="dhh"><div class="dh"><h2 id="dhh">Salvar ou abrir projeto</h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><p style="margin-top:0">Baixe o arquivo para guardar ou enviar à turma. O navegador também guarda sozinho o último projeto neste aparelho.</p><div class="row"><button class="pri" id="pbaixa">Baixar projeto (.json)</button><button id="psb3">Baixar para o Scratch (.sb3)</button><button id="pimg">Salvar imagem</button><button id="pnew">Novo projeto</button></div><p id="pjm" role="status" style="min-height:24px;margin:10px 0;font-weight:600"></p><label class="f">Abrir um arquivo (.json daqui ou .sb3 do Scratch e do PictoBlox)<input type="file" id="pfile" accept=".json,.txt,.sb3,.sb2"></label><details id="pjt" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600;padding:6px 0">Copiar ou colar o projeto como texto</summary><textarea id="pj" spellcheck="false" aria-label="Texto do projeto" style="margin-top:8px"></textarea><div class="row" style="margin-top:8px"><button id="pcopy">Copiar texto</button><button id="popen">Abrir o texto colado</button></div></details></div></dialog>
 
 <dialog id="dfoto" aria-labelledby="dfh"><div class="dh"><h2 id="dfh">Salvar imagem (PNG)</h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><div class="row" id="fq" role="group" aria-label="O que salvar" style="margin-top:0"><button type="button" data-q="c">Circuito</button><button type="button" data-q="b">Blocos</button><button type="button" data-q="cb">Circuito e blocos</button></div><div id="fv"><img id="fi" alt="Prévia da imagem"></div><p id="fm" role="status" style="min-height:24px;margin:8px 0"></p><div class="row" style="margin-bottom:0"><button type="button" class="pri" id="fb">Baixar PNG</button><button type="button" id="fc">Copiar imagem</button></div></div></dialog>
 <dialog id="dnovo" aria-labelledby="dnh"><div class="dh"><h2 id="dnh">Novo projeto</h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><p style="margin-top:0">Com qual placa você quer começar?</p><div id="nvp"></div><p id="nvm" style="margin-bottom:0">O projeto que está aberto sai da bancada. Se ele for importante, salve antes. Se mudar de ideia, use o botão ↶ para trazê-lo de volta.<br><button id="nvs" type="button" style="margin-top:10px">Salvar o projeto atual</button></p></div></dialog>
 <dialog id="per" style="max-width:440px"><form id="perf" style="padding:20px"><p id="perm" style="margin:0 0 12px;font-weight:600"></p><input id="peri" maxlength="24" aria-label="Resposta" autocomplete="off"><div class="row" style="margin-bottom:0"><button class="pri">Continuar</button><button type="button" data-close>Cancelar</button></div></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/blockly.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/msg/pt-br.js"></script>
-<script src="compilador.js?v=2701020812"></script>
-<script src="simulador.js?v=2701020812"></script>
-<script src="microbit.js?v=2701020812"></script>
-<script src="kit.js?v=2701020812"></script>
-<script src="blocos.js?v=2701020812"></script>
-<script src="jogosmb.js?v=2701020812"></script>
-<script src="zippzy.js?v=2701020812"></script>
-<script src="figuras.js?v=2701020812"></script>
-<script src="atores.js?v=2701020812"></script>
-<script src="kitzippzy.js?v=2701020812"></script>
-<script src="palco.js?v=2701020812"></script>
-<script src="ia.js?v=2701020812"></script>
-<script src="dupla.js?v=2701020812"></script>
-<script src="funcoes.js?v=2701020812"></script>
-<script src="sb3.js?v=2701020812"></script>
-<script src="sb3sai.js?v=2701020812"></script>
-<script src="conexao.js?v=2701020812"></script>
-<script src="enviar.js?v=2701020812"></script>
-<script src="mochila.js?v=2701020812"></script>
-<script src="pintor.js?v=2701020812"></script>
-<script src="matematica.js?v=2701020812"></script>
-<script src="app.js?v=2701020812"></script>
+<script src="compilador.js?v=2701020815"></script>
+<script src="simulador.js?v=2701020815"></script>
+<script src="microbit.js?v=2701020815"></script>
+<script src="kit.js?v=2701020815"></script>
+<script src="blocos.js?v=2701020815"></script>
+<script src="jogosmb.js?v=2701020815"></script>
+<script src="zippzy.js?v=2701020815"></script>
+<script src="figuras.js?v=2701020815"></script>
+<script src="atores.js?v=2701020815"></script>
+<script src="kitzippzy.js?v=2701020815"></script>
+<script src="palco.js?v=2701020815"></script>
+<script src="ia.js?v=2701020815"></script>
+<script src="dupla.js?v=2701020815"></script>
+<script src="funcoes.js?v=2701020815"></script>
+<script src="sb3.js?v=2701020815"></script>
+<script src="sb3sai.js?v=2701020815"></script>
+<script src="conexao.js?v=2701020815"></script>
+<script src="enviar.js?v=2701020815"></script>
+<script src="mochila.js?v=2701020815"></script>
+<script src="pintor.js?v=2701020815"></script>
+<script src="matematica.js?v=2701020815"></script>
+<script src="app.js?v=2701020815"></script>
 </body></html>
