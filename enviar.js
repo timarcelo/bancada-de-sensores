@@ -74,7 +74,7 @@ const Envio = {
     $('envia').onclick = () => { $('unov').hidden = !GravaUno.hex;
       const mb = familia() === 'mb'; this.eco = null; $('emb').hidden = !mb; $('eard').hidden = mb; if (!this.ocupado) this.diz(''); this.trava(this.ocupado);
       $('eno').hidden = !!(mb ? navigator.usb : navigator.serial) && !dentro; $('eno').textContent = dentro ? 'Aqui dentro o navegador pode bloquear a gravação. Abra o simulador em timarcelo.github.io/bancada-de-sensores' : 'Este navegador não grava pela USB. Use o Chrome ou o Edge no computador.';
-      if (mb && navigator.usb && !dentro) this.bib().catch(() => { }); $('denv').showModal();
+      if (mb && navigator.usb && !dentro) this.bib().catch(() => { }); if (!mb) MontaUno.aquece(); $('denv').showModal();
     };
     $('evai').onclick = () => this.grava(s => this.monta(s), 'Pronto! O programa está na micro:bit e funciona mesmo sem o computador.'); $('ehex').onclick = () => this.baixa();
     $('elim').onclick = () => this.grava(s => Fabrica.hex(projetoMB('basic.clearScreen()\nbasic.showIcon(IconNames.Yes)\nbasic.pause(1000)\nbasic.clearScreen()\n', 'simulador', s)), 'Pronto! A placa está limpa: mostrou um “certo” e apagou a tela.');

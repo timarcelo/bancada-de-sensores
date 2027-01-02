@@ -10,6 +10,22 @@ const HexUno = {
     if (!acabou || !fim || m[0] === 255 && m[1] === 255) throw Error('hexruim'); return { m, fim };
   }
 };
+// traduz o código do circuito para a linguagem da placa, aqui mesmo no navegador
+const MontaUno = {
+  n: 0, esp: new Map(), cache: {},
+  pede(codigo, ms = 180000) {
+    if (!this.w) { this.w = new Worker(new URL('compilauno.js?v=1', document.baseURI), { type: 'module' }); this.w.onmessage = ({ data: d }) => { const f = this.esp.get(d.id); this.esp.delete(d.id); f?.(d); }; this.w.onerror = () => this.cai(); }
+    return new Promise(ok => { const id = ++this.n, t = setTimeout(() => this.cai(), ms); this.esp.set(id, d => { clearTimeout(t); ok(d); }); this.w.postMessage({ id, codigo }); });
+  },
+  cai() { this.w?.terminate(); this.w = null; const q = [...this.esp.values()]; this.esp.clear(); q.forEach(f => f({ erro: 'rede' })); },
+  aquece() { try { this.pede(); } catch { } },
+  async hex(codigo) {
+    if (this.cache.c === codigo) return this.cache.h; const d = await this.pede(codigo); if (d.erro === 'rede') { console.warn(d.log); throw Error('semcomp'); }
+    if (d.erro) { console.warn(d.log); const e = Error('codigo'), l = d.log, f = l.match(/fatal error: (\S+): No such file/), q = l.match(/programa\.ino:(\d+)(?::\d+)?: (?:fatal )?error: (.+)/); e.txt = f ? `O site ainda não tem a biblioteca ${f[1]}. Para este projeto, use a IDE do Arduino.` : /region .?(text|data).? overflowed|will not fit/.test(l) ? 'Este programa não cabe no Arduino Uno.' : q ? `O programa tem um erro na linha ${q[1]} e não foi gravado: ${q[2]}` : 'O programa tem um erro e não foi gravado. Clique em Simular para achar a linha.'; throw e; }
+    this.cache = { c: codigo, h: d.hex }; return d.hex;
+  },
+  atual() { if (Blocos.tm) Blocos.salva(); return this.hex(P.code.ard || ''); }
+};
 const GravaUno = {
   ocupado: false, espera: ms => new Promise(r => setTimeout(r, ms)),
   async abre(p, baud) {
@@ -40,20 +56,26 @@ const GravaUno = {
     await this.pede([0x51]).catch(() => { });
   },
   async faz(pegaHex, pronto, eco) {
-    if (this.ocupado || Envio.ocupado) return; this.ocupado = true; for (const i of ['unog', 'unoh']) $(i).disabled = true; Envio.eco = eco; const diz = (t, p) => Envio.diz(t, 0, p);
+    if (this.ocupado || Envio.ocupado) return; this.ocupado = true; this.trava(true); Envio.eco = eco; const diz = (t, p) => Envio.diz(t, 0, p);
     try {
       if (!navigator.serial) throw Error('semserial'); if (sim) para();
       const hex = pegaHex(); hex.catch(() => { }); diz('Escolha a porta do Arduino na janela do navegador e clique em Conectar.', null);
       const porta = await navigator.serial.requestPort({ filters: [0x2341, 0x2a03, 0x1a86, 0x0403, 0x10c4, 0x067b].map(usbVendorId => ({ usbVendorId })) }); if (Elo.porta || Elo.disp) await Elo.fecha();
-      await this.grava(porta, await hex, diz); Envio.diz(pronto);
-    } catch (e) { console.warn(e); Envio.diz(this.erro(e), 1); } finally { await this.fecha(); this.ocupado = false; Envio.eco = null; for (const i of ['unog', 'unoh']) $(i).disabled = false; }
+      diz('Montando o programa… Na primeira vez demora um pouco mais.', null); await this.grava(porta, await hex, diz); Envio.diz(pronto);
+    } catch (e) { console.warn(e); Envio.diz(this.erro(e), 1); } finally { await this.fecha(); this.ocupado = false; Envio.eco = null; this.trava(false); }
   },
+  trava(v) { for (const i of ['unog', 'unoh', 'unov', 'unoe', 'unod']) $(i).disabled = v; },
   erro(e) {
-    return { semserial: 'Este navegador não grava no Arduino. Use o Chrome ou o Edge no computador.', rede: 'Não consegui carregar o programa. Confira a internet e tente de novo.', mudo: 'Abri a porta, mas a placa não respondeu. Solte os fios dos pinos 0 e 1, confira se é um Arduino Uno e tente de novo.', outra: 'Esta placa não é um Arduino Uno.', difere: 'A gravação saiu com erro. Troque o cabo ou a entrada USB e grave de novo.', caiu: 'A placa foi desconectada. Ligue o cabo e grave de novo.', hexruim: 'Este arquivo .hex não é de Arduino ou está incompleto.', hexboot: 'Este arquivo tem “with_bootloader” ou é de outra placa. Escolha o .hex normal, sem esse nome.', hexgrande: 'Este programa não cabe no Arduino Uno.' }[e.message]
+    return e.txt || { semcomp: 'Não consegui carregar o compilador. Confira a internet: a escola precisa liberar edrys-labs.github.io. Enquanto isso, use o modo 2.', semserial: 'Este navegador não grava no Arduino. Use o Chrome ou o Edge no computador.', rede: 'Não consegui carregar o programa. Confira a internet e tente de novo.', mudo: 'Abri a porta, mas a placa não respondeu. Solte os fios dos pinos 0 e 1, confira se é um Arduino Uno e tente de novo.', outra: 'Esta placa não é um Arduino Uno.', difere: 'A gravação saiu com erro. Troque o cabo ou a entrada USB e grave de novo.', caiu: 'A placa foi desconectada. Ligue o cabo e grave de novo.', hexruim: 'Este arquivo .hex não é de Arduino ou está incompleto.', hexboot: 'Este arquivo tem “with_bootloader” ou é de outra placa. Escolha o .hex normal, sem esse nome.', hexgrande: 'Este programa não cabe no Arduino Uno.' }[e.message]
       || (e.name === 'NotFoundError' ? 'Nenhuma placa foi escolhida.' : e.name === 'SecurityError' ? 'O navegador bloqueou a gravação aqui. Abra o simulador em timarcelo.github.io/bancada-de-sensores' : e.name === 'NetworkError' || e.name === 'InvalidStateError' ? 'Não consegui abrir a porta. Feche a IDE do Arduino e o PictoBlox, tire e ligue o cabo e tente de novo. Se continuar, confira o driver da placa.' : 'Não consegui gravar. Tire e ligue o cabo USB e tente de novo.');
   },
   liga() {
     $('unog').onclick = () => this.faz(async () => { const r = await fetch('arduino/zippzy_conexao/zippzy_conexao.ino.hex').catch(() => null); if (!r?.ok) throw Error('rede'); return HexUno.le(await r.text()); }, 'Pronto! Agora clique em “Conectar por USB” e escolha a mesma porta.', $('coe'));
+    $('unoe').onclick = () => this.faz(async () => HexUno.le(await MontaUno.atual()), 'Pronto! O programa está no Arduino e funciona mesmo sem o computador.');
+    $('unod').onclick = async () => {
+      if (this.ocupado || Envio.ocupado) return; this.ocupado = true; this.trava(true); Envio.eco = null; Envio.diz('Montando o programa… Na primeira vez demora um pouco mais.', 0, null);
+      try { const h = await MontaUno.atual(), a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([h], { type: 'application/octet-stream' })), download: 'programa-arduino.hex' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); Envio.diz(`Arquivo baixado (${HexUno.le(h).fim} bytes). Ele pode ser gravado em outro computador, em “Escolher arquivo .hex”.`); } catch (e) { Envio.diz(this.erro(e), 1); } finally { this.ocupado = false; this.trava(false); }
+    };
     $('unoh').onclick = () => { $('unof').value = ''; $('unof').click(); };
     $('unof').onchange = async () => { const f = $('unof').files[0]; if (!f) return; try { this.hex = HexUno.le(await f.text()); this.nomeHex = f.name; $('unov').hidden = false; Envio.diz(`Arquivo ${f.name} pronto (${this.hex.fim} bytes). Ligue o Arduino e clique em Gravar.`); } catch (e) { this.hex = null; $('unov').hidden = true; Envio.diz(this.erro(e), 1); } };
     $('unov').onclick = () => this.faz(async () => this.hex, 'Pronto! O programa está no Arduino e funciona mesmo sem o computador.');
