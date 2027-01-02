@@ -1,0 +1,4 @@
+Built by https://github.com/edrys-labs/avr-gcc-wasm at commit 8b3c08ab4cffdf85782027c8d545841fbd39e847.
+Sources: fetch.sh there (GCC, GMP, MPFR, MPC, binutils, Arduino's patches, ctags) and
+arduino/Dockerfile + arduino/libraries.txt (arduino:avr, adafruit:avr and arduino:megaavr cores, the pinned libraries).
+Licenses: see the Licenses section of that repository's README.md.

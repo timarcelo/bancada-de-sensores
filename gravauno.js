@@ -14,7 +14,7 @@ const HexUno = {
 const MontaUno = {
   n: 0, esp: new Map(), cache: {},
   pede(codigo, ms = 180000) {
-    if (!this.w) { this.w = new Worker(new URL('compilauno.js?v=1', document.baseURI), { type: 'module' }); this.w.onmessage = ({ data: d }) => { const f = this.esp.get(d.id); this.esp.delete(d.id); f?.(d); }; this.w.onerror = () => this.cai(); }
+    if (!this.w) { this.w = new Worker(new URL('compilauno.js?v=2', document.baseURI), { type: 'module' }); this.w.onmessage = ({ data: d }) => { const f = this.esp.get(d.id); this.esp.delete(d.id); f?.(d); }; this.w.onerror = () => this.cai(); }
     return new Promise(ok => { const id = ++this.n, t = setTimeout(() => this.cai(), ms); this.esp.set(id, d => { clearTimeout(t); ok(d); }); this.w.postMessage({ id, codigo }); });
   },
   cai() { this.w?.terminate(); this.w = null; const q = [...this.esp.values()]; this.esp.clear(); q.forEach(f => f({ erro: 'rede' })); },
@@ -22,7 +22,7 @@ const MontaUno = {
   async hex(codigo) {
     if (this.cache.c === codigo) return this.cache.h; const d = await this.pede(codigo); if (d.erro === 'rede') { console.warn(d.log); throw Error('semcomp'); }
     if (d.erro) { console.warn(d.log); const e = Error('codigo'), l = d.log, f = l.match(/fatal error: (\S+): No such file/), q = l.match(/programa\.ino:(\d+)(?::\d+)?: (?:fatal )?error: (.+)/); e.txt = f ? `O site ainda não tem a biblioteca ${f[1]}. Para este projeto, use a IDE do Arduino.` : /region .?(text|data).? overflowed|will not fit/.test(l) ? 'Este programa não cabe no Arduino Uno.' : q ? `O programa tem um erro na linha ${q[1]} e não foi gravado: ${q[2]}` : 'O programa tem um erro e não foi gravado. Clique em Simular para achar a linha.'; throw e; }
-    this.cache = { c: codigo, h: d.hex }; return d.hex;
+    try { HexUno.le(d.hex); } catch { throw Error('hexgrande'); } this.cache = { c: codigo, h: d.hex }; return d.hex;
   },
   atual() { if (Blocos.tm) Blocos.salva(); return this.hex(P.code.ard || ''); }
 };
@@ -66,7 +66,7 @@ const GravaUno = {
   },
   trava(v) { for (const i of ['unog', 'unoh', 'unov', 'unoe', 'unod']) $(i).disabled = v; },
   erro(e) {
-    return e.txt || { semcomp: 'Não consegui carregar o compilador. Confira a internet: a escola precisa liberar edrys-labs.github.io. Enquanto isso, use o modo 2.', semserial: 'Este navegador não grava no Arduino. Use o Chrome ou o Edge no computador.', rede: 'Não consegui carregar o programa. Confira a internet e tente de novo.', mudo: 'Abri a porta, mas a placa não respondeu. Solte os fios dos pinos 0 e 1, confira se é um Arduino Uno e tente de novo.', outra: 'Esta placa não é um Arduino Uno.', difere: 'A gravação saiu com erro. Troque o cabo ou a entrada USB e grave de novo.', caiu: 'A placa foi desconectada. Ligue o cabo e grave de novo.', hexruim: 'Este arquivo .hex não é de Arduino ou está incompleto.', hexboot: 'Este arquivo tem “with_bootloader” ou é de outra placa. Escolha o .hex normal, sem esse nome.', hexgrande: 'Este programa não cabe no Arduino Uno.' }[e.message]
+    return e.txt || { semcomp: 'Não consegui carregar o compilador. Confira a internet: recarregue a página e tente de novo. Se não der, use o modo 2.', semserial: 'Este navegador não grava no Arduino. Use o Chrome ou o Edge no computador.', rede: 'Não consegui carregar o programa. Confira a internet e tente de novo.', mudo: 'Abri a porta, mas a placa não respondeu. Solte os fios dos pinos 0 e 1, confira se é um Arduino Uno e tente de novo.', outra: 'Esta placa não é um Arduino Uno.', difere: 'A gravação saiu com erro. Troque o cabo ou a entrada USB e grave de novo.', caiu: 'A placa foi desconectada. Ligue o cabo e grave de novo.', hexruim: 'Este arquivo .hex não é de Arduino ou está incompleto.', hexboot: 'Este arquivo tem “with_bootloader” ou é de outra placa. Escolha o .hex normal, sem esse nome.', hexgrande: 'Este programa não cabe no Arduino Uno.' }[e.message]
       || (e.name === 'NotFoundError' ? 'Nenhuma placa foi escolhida.' : e.name === 'SecurityError' ? 'O navegador bloqueou a gravação aqui. Abra o simulador em timarcelo.github.io/bancada-de-sensores' : e.name === 'NetworkError' || e.name === 'InvalidStateError' ? 'Não consegui abrir a porta. Feche a IDE do Arduino e o PictoBlox, tire e ligue o cabo e tente de novo. Se continuar, confira o driver da placa.' : 'Não consegui gravar. Tire e ligue o cabo USB e tente de novo.');
   },
   liga() {

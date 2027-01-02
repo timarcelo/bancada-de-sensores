@@ -1,0 +1,6 @@
+Compilador do Arduino para o navegador (avr-gcc-wasm)
+Cópia sem alterações de https://github.com/edrys-labs/avr-gcc-wasm, publicada em https://edrys-labs.github.io/avr-gcc-wasm/v1/
+Autores: projeto edrys-labs. Licença GPL-3.0 (arquivo LICENSE).
+Cada parte tem a sua licença, listada em README-original.md (seção Licenses): GCC e Binutils, avr-libc, núcleo do Arduino e bibliotecas.
+Código-fonte e como montar: veja SOURCES.txt e o repositório acima.
+Ficaram de fora as bibliotecas FastLED e U8g2, que o simulador busca no site original quando precisa.
