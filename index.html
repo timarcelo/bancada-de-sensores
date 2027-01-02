@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Simulador de Projetos de Robótica</title>
+<link rel="icon" type="image/svg+xml" href="icones/icone.svg"><link rel="icon" type="image/png" sizes="32x32" href="icones/icone-32.png"><link rel="apple-touch-icon" href="icones/icone-180.png">
 <meta name="claude:search" content="Simulador de circuitos em português para sala de aula: a pessoa arrasta componentes para a bancada, liga fios, escreve código Arduino ou MakeCode e simula. Tem protoboard, LEDs, multímetro, LCD, monitor serial, missões e um criador de sensores próprios com curva de resposta. Aceita Arduino Uno e micro:bit com Robotbit V2. Visual em tons de azul. Parecido com Tinkercad Circuits e Cirkit Designer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -25,10 +26,10 @@ input[type=range]{width:100%;accent-color:#2f7bff;height:28px;margin:0}
 header{grid-area:top;background:var(--y);color:#fff;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px}
 header h1{font-size:clamp(20px,1.75vw,26px);margin-right:auto}
 header button,header select:not([type]){background:#0d3f96;border-color:#7fb0ff;color:#fff;width:auto}header button:hover{border-color:#fff}
-@media(min-width:601px){#ex{flex:1 1 150px;min-width:130px;width:150px!important;max-width:460px}}
+@media(min-width:601px){#ex{flex:1 1 96px;min-width:96px;width:96px!important;max-width:460px}}
 header .pri{background:#fff;color:#0d3f96;border-color:#fff;min-width:118px}header .pri.on{background:#c8201c;border-color:#fff;color:#fff}
 </style>
-<header><h1>Simulador de Projetos de Robótica</h1>
+<header><h1>Simulador de Projetos de Robótica</h1><button id="sobre" type="button" title="Sobre o programa" aria-label="Sobre o programa: versão, direitos e créditos"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="12" cy="12" r="9.500"/><path d="M12 11v6"/><circle cx="12" cy="7.300" r=".6" fill="currentColor"/></svg></button>
 <div class="seg" role="group" aria-label="O que mostrar"><button id="vci" aria-pressed="true">Circuito</button><button id="vpa" aria-pressed="false">Palco</button><button id="v3d" type="button" title="Criar peças em 3D e baixar em STL">3D</button></div><button id="novo">Novo projeto</button><select id="ex" aria-label="Abrir um exemplo"></select>
 <button id="undo" aria-label="Desfazer" title="Desfazer no circuito (Ctrl+Z)">↶</button><button id="redo" aria-label="Refazer" title="Refazer no circuito (Ctrl+Y)">↷</button>
 <button id="share">Salvar / abrir</button><button id="envia" type="button" title="Enviar o programa para a placa" aria-label="Enviar para a placa">Enviar</button><button id="run" class="pri">Simular</button></header>
@@ -201,6 +202,14 @@ dialog::backdrop{background:#000a}
 </div><div><svg id="prev" aria-label="Aparência do sensor"></svg><div class="f" style="margin-top:12px">Símbolo<div class="sw ic" id="s_ic"></div></div><div class="f">Cor da placa<div class="sw" id="s_co"></div></div>
 <h3 style="font-size:18px">Curva do sensor</h3><svg id="cur"></svg><p id="serr" role="alert"></p>
 <div class="row"><button class="pri" id="s_ok">Salvar e pôr na bancada</button><button type="button" id="s_del">Excluir sensor</button></div></div></form></dialog>
+<dialog id="dsobre" aria-labelledby="dsoh" style="max-width:620px"><div class="dh"><h2 id="dsoh">Sobre o programa</h2><button data-close>Fechar</button></div><div id="dsob">
+<div class="sot"><img src="icones/icone.svg" width="72" height="72" alt=""><div><h3>Simulador de Projetos de Robótica</h3><p>Versão 1.0 Web</p></div></div>
+<p>Programa educativo para montar circuitos, programar e testar projetos com Arduino Uno, micro:bit e Robotbit, criar jogos no Palco e peças em 3D. Funciona no navegador, sem instalar nada.</p>
+<h3>Direitos</h3><p>© 2026-2027 Marcelo Sestrem. Todos os direitos reservados.</p><p>As bibliotecas, as letras e as marcas citadas abaixo pertencem aos seus donos e seguem as licenças de cada uma.</p>
+<h3>Créditos</h3><ul><li><b>Criação e ideia pedagógica:</b> professor Marcelo Sestrem, Joinville (SC)</li><li><b>Programação:</b> feita com a ajuda do Claude, da Anthropic</li><li><b>Zippzy e imagens dos jogos dele:</b> Lab_Code</li></ul>
+<details><summary>Bibliotecas e letras usadas</summary><ul><li>Blockly, blocos de programação (Apache 2.0)</li><li>three.js, desenho em 3D (MIT)</li><li>Manifold, união e furo de peças 3D (Apache 2.0)</li><li>MediaPipe, inteligência artificial com a câmera (Apache 2.0)</li><li>PeerJS, jogo em dupla (MIT)</li><li>micro:bit connection, envio para a placa (MIT)</li><li>Microsoft MakeCode, compilação para o micro:bit</li><li>Letras do Google Fonts, como Barlow e JetBrains Mono (licenças abertas)</li></ul></details>
+<p class="som">Arduino, micro:bit, Robotbit, MakeCode, Scratch e PictoBlox são marcas dos seus donos. Este programa é independente e não é um produto oficial deles.</p></div></dialog>
+<style>header h1{margin-right:0!important}#sobre{margin-right:auto;border-color:transparent;background:transparent;padding:4px 6px;min-width:40px;display:inline-flex;align-items:center;justify-content:center}#dsob{padding:18px 20px}#dsob h3{font-size:19px;margin:18px 0 4px}#dsob p{margin:0 0 8px}#dsob ul{margin:4px 0 8px;padding-left:20px}#dsob li{margin:3px 0}#dsob summary{cursor:pointer;font-weight:600;padding:8px 0}.sot{display:flex;gap:16px;align-items:center;margin-bottom:14px}#dsob .sot h3{font-size:23px;margin:0 0 4px}#dsob .sot p{margin:0;font-weight:600}#dsob .som{margin:12px 0 0;color:var(--soft);font-size:15px}</style>
 <dialog id="dshare" aria-labelledby="dhh"><div class="dh"><h2 id="dhh">Salvar ou abrir projeto</h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><p style="margin-top:0">Baixe o arquivo para guardar ou enviar à turma. O navegador também guarda sozinho o último projeto neste aparelho.</p><div class="row"><button class="pri" id="pbaixa">Baixar projeto (.json)</button><button id="psb3">Baixar para o Scratch (.sb3)</button><button id="pimg">Salvar imagem</button><button id="pnew">Novo projeto</button></div><p id="pjm" role="status" style="min-height:24px;margin:10px 0;font-weight:600"></p><label class="f">Abrir um arquivo (.json daqui ou .sb3 do Scratch e do PictoBlox)<input type="file" id="pfile" accept=".json,.txt,.sb3,.sb2"></label><details id="pjt" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600;padding:6px 0">Copiar ou colar o projeto como texto</summary><textarea id="pj" spellcheck="false" aria-label="Texto do projeto" style="margin-top:8px"></textarea><div class="row" style="margin-top:8px"><button id="pcopy">Copiar texto</button><button id="popen">Abrir o texto colado</button></div></details></div></dialog>
 
 <dialog id="dfoto" aria-labelledby="dfh"><div class="dh"><h2 id="dfh">Salvar imagem (PNG)</h2><button data-close>Fechar</button></div><div style="padding:18px 20px"><div class="row" id="fq" role="group" aria-label="O que salvar" style="margin-top:0"><button type="button" data-q="c">Circuito</button><button type="button" data-q="b">Blocos</button><button type="button" data-q="cb">Circuito e blocos</button></div><div id="fv"><img id="fi" alt="Prévia da imagem"></div><p id="fm" role="status" style="min-height:24px;margin:8px 0"></p><div class="row" style="margin-bottom:0"><button type="button" class="pri" id="fb">Baixar PNG</button><button type="button" id="fc">Copiar imagem</button></div></div></dialog>
@@ -208,26 +217,26 @@ dialog::backdrop{background:#000a}
 <dialog id="per" style="max-width:440px"><form id="perf" style="padding:20px"><p id="perm" style="margin:0 0 12px;font-weight:600"></p><input id="peri" maxlength="24" aria-label="Resposta" autocomplete="off"><div class="row" style="margin-bottom:0"><button class="pri">Continuar</button><button type="button" data-close>Cancelar</button></div></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/blockly.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/msg/pt-br.js"></script>
-<script src="compilador.js?v=2701020821"></script>
-<script src="simulador.js?v=2701020821"></script>
-<script src="microbit.js?v=2701020821"></script>
-<script src="kit.js?v=2701020821"></script>
-<script src="blocos.js?v=2701020821"></script>
-<script src="jogosmb.js?v=2701020821"></script>
-<script src="zippzy.js?v=2701020821"></script>
-<script src="figuras.js?v=2701020821"></script>
-<script src="atores.js?v=2701020821"></script>
-<script src="kitzippzy.js?v=2701020821"></script>
-<script src="palco.js?v=2701020821"></script>
-<script src="ia.js?v=2701020821"></script>
-<script src="dupla.js?v=2701020821"></script>
-<script src="funcoes.js?v=2701020821"></script>
-<script src="sb3.js?v=2701020821"></script>
-<script src="sb3sai.js?v=2701020821"></script>
-<script src="conexao.js?v=2701020821"></script>
-<script src="enviar.js?v=2701020821"></script>
-<script src="mochila.js?v=2701020821"></script>
-<script src="pintor.js?v=2701020821"></script>
-<script src="matematica.js?v=2701020821"></script>
-<script src="app.js?v=2701020821"></script>
+<script src="compilador.js?v=2701020832"></script>
+<script src="simulador.js?v=2701020832"></script>
+<script src="microbit.js?v=2701020832"></script>
+<script src="kit.js?v=2701020832"></script>
+<script src="blocos.js?v=2701020832"></script>
+<script src="jogosmb.js?v=2701020832"></script>
+<script src="zippzy.js?v=2701020832"></script>
+<script src="figuras.js?v=2701020832"></script>
+<script src="atores.js?v=2701020832"></script>
+<script src="kitzippzy.js?v=2701020832"></script>
+<script src="palco.js?v=2701020832"></script>
+<script src="ia.js?v=2701020832"></script>
+<script src="dupla.js?v=2701020832"></script>
+<script src="funcoes.js?v=2701020832"></script>
+<script src="sb3.js?v=2701020832"></script>
+<script src="sb3sai.js?v=2701020832"></script>
+<script src="conexao.js?v=2701020832"></script>
+<script src="enviar.js?v=2701020832"></script>
+<script src="mochila.js?v=2701020832"></script>
+<script src="pintor.js?v=2701020832"></script>
+<script src="matematica.js?v=2701020832"></script>
+<script src="app.js?v=2701020832"></script>
 </body></html>

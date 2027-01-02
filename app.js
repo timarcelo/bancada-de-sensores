@@ -466,6 +466,7 @@ function abreNovo() { // escolhe a placa e começa um projeto do zero
 }
 $('novo').onclick = abreNovo; $('nvs').onclick = () => { $('dnovo').close(); $('share').click(); };
 $('nvp').onclick = e => { const q = e.target.closest('[data-nv]'); if (!q) return; const t = q.dataset.nv; const pal = P.palco.on; antes(1); P = vazio(); P.palco.on = pal; Palco.solta(); if (t) { P.comps = [cp('placa', t, 0, 0)]; P.fam = T[t].mb ? 'mb' : 'ard'; } sel = null; tudo(true); editor(true); enquadra(); guarda(); $('dnovo').close(); if (!pal) avisoApp('Projeto novo. Clique nas peças da lista para colocar na bancada.'); };
+$('sobre').onclick = () => $('dsobre').showModal();
 document.querySelectorAll('[data-close]').forEach(q => q.onclick = () => q.closest('dialog').close());
 function tudo(g) { circuito(); inspetor(); editor(); Palco.visao(); if (g) guarda(); }
 try { meus = (JSON.parse(localStorage.getItem('bancada-sensores')) || []).map(limpaDef).filter(Boolean); feitas = new Set(JSON.parse(localStorage.getItem('bancada-missoes')) || []); } catch { }
