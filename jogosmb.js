@@ -69,13 +69,21 @@ function campoMtz(B) {
   class CampoMtz extends B.Field {
     constructor(v) { super(B.Field.SKIP_SETUP); this.SERIALIZABLE = true; this.CURSOR = 'pointer'; this.q = []; this.setValue(/^[01]{25}$/.test(v) ? v : '0'.repeat(25)); }
     static fromJson(o) { return new CampoMtz(o.value); }
-    initView() { const g = this.fieldGroup_; this.q = []; cria(S.RECT, { x: 0, y: 0, width: L_, height: L_, rx: 9, fill: '#ffffff' }, g); for (let k = 0; k < 25; k++) this.q.push(cria(S.RECT, { x: M_ + k % 5 * (T + V), y: M_ + (k / 5 | 0) * (T + V), width: T, height: T, rx: 5, 'stroke-width': 1.5 }, g)); this.pinta(); }
+    initView() { const g = this.fieldGroup_; this.q = []; cria(S.RECT, { x: 0, y: 0, width: L_, height: L_, rx: 9, fill: '#ffffff' }, g); for (let k = 0; k < 25; k++) this.q.push(cria(S.RECT, { x: M_ + k % 5 * (T + V), y: M_ + (k / 5 | 0) * (T + V), width: T, height: T, rx: 5, 'stroke-width': 1.5 }, g)); this.q.forEach((r, k) => { r.style.cursor = 'pointer'; r.style.touchAction = 'none'; r.addEventListener('pointerdown', e => this.aperta(e, k)); }); this.pinta(); }
     pinta() { const v = this.getValue() || ''; this.q.forEach((r, k) => { const on = v[k] === '1'; r.style.fill = on ? '#ff2a2a' : '#e3eaf6'; r.style.stroke = on ? '#b00d0d' : '#b4c3dc'; }); }
     updateSize_() { this.size_ = new B.utils.Size(L_, L_); } getSize() { this.updateSize_(); return this.size_; } render_() { this.pinta(); this.updateSize_(); }
     doClassValidation_(v) { return /^[01]{25}$/.test(v) ? v : null; }
     doValueUpdate_(v) { super.doValueUpdate_(v); if (this.q) this.pinta(); }
-    getText_() { return '▦'; } applyColour() { } isClickable() { return super.isClickable() && !this.getSourceBlock()?.isInFlyout; }
-    showEditor_(e) { const m = this.fieldGroup_?.getScreenCTM?.(); if (!e || !m) return; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()), x = Math.floor((p.x - M_ + V / 2) / (T + V)), y = Math.floor((p.y - M_ + V / 2) / (T + V)); if (x < 0 || x > 4 || y < 0 || y > 4) return; const k = y * 5 + x, v = this.getValue(); this.setValue(v.slice(0, k) + (v[k] === '1' ? '0' : '1') + v.slice(k + 1)); }
+    getText_() { return '▦'; } applyColour() { } isClickable() { return false; }
+    showEditor_() { }
+    liga(k, v) { const a = this.getValue(); if (a[k] !== v) this.setValue(a.slice(0, k) + v + a.slice(k + 1)); }
+    aperta(e, k) { // cada quadradinho responde direto: clicar acende ou apaga, e passar segurando pinta vários
+      if (e.button) return; const menu = this.getSourceBlock()?.isInFlyout, v = this.getValue()[k] === '1' ? '0' : '1', x0 = e.clientX, y0 = e.clientY, id = e.pointerId;
+      if (!menu) { e.stopPropagation(); e.preventDefault(); B.hideChaff(); B.common.setSelected(this.getSourceBlock()); this.liga(k, v); }
+      const move = ev => { if (menu || ev.pointerId !== id) return; const n = this.q.indexOf(document.elementFromPoint(ev.clientX, ev.clientY)); if (n >= 0) this.liga(n, v); };
+      const solta = ev => { if (ev.pointerId !== id) return; for (const [n, f] of [['pointermove', move], ['pointerup', solta], ['pointercancel', solta]]) document.removeEventListener(n, f, true); if (menu && ev.type === 'pointerup' && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) this.liga(k, v); };
+      for (const [n, f] of [['pointermove', move], ['pointerup', solta], ['pointercancel', solta]]) document.addEventListener(n, f, true);
+    }
   }
   B.fieldRegistry.register('field_mtz', CampoMtz);
 }
