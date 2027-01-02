@@ -73,6 +73,7 @@ function campoMtz(B) {
     pinta() { const v = this.getValue() || ''; this.q.forEach((r, k) => { const on = v[k] === '1'; r.style.fill = on ? '#ff2a2a' : '#e3eaf6'; r.style.stroke = on ? '#b00d0d' : '#b4c3dc'; }); }
     updateSize_() { this.size_ = new B.utils.Size(L_, L_); } getSize() { this.updateSize_(); return this.size_; } render_() { this.pinta(); this.updateSize_(); }
     doClassValidation_(v) { return /^[01]{25}$/.test(v) ? v : null; }
+    doValueUpdate_(v) { super.doValueUpdate_(v); if (this.q) this.pinta(); }
     getText_() { return '▦'; } applyColour() { } isClickable() { return super.isClickable() && !this.getSourceBlock()?.isInFlyout; }
     showEditor_(e) { const m = this.fieldGroup_?.getScreenCTM?.(); if (!e || !m) return; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()), x = Math.floor((p.x - M_ + V / 2) / (T + V)), y = Math.floor((p.y - M_ + V / 2) / (T + V)); if (x < 0 || x > 4 || y < 0 || y > 4) return; const k = y * 5 + x, v = this.getValue(); this.setValue(v.slice(0, k) + (v[k] === '1' ? '0' : '1') + v.slice(k + 1)); }
   }
