@@ -186,7 +186,7 @@ const Palco = {
       case 'led': case 'dig_esc': q.liga(f('P'), +f('V')); return; case 'led_brilho': case 'ana_esc': q.pwm(f('P'), n('V')); return; case 'servo': q.servo(f('P'), n('V')); return; case 'led_rgb': ['R', 'G', 'B'].forEach((k, j) => q.liga(f(k), +String(f('C'))[j])); return;
       case 'ponte': case 'ponte_p': { const v = b.type === 'ponte' ? lim(n('V'), -100, 100) : 0; q.pwm(f('A'), Math.max(0, v)); q.pwm(f('B'), Math.max(0, -v)); return; }
       case 'nota_a': { q.tom(f('P'), +f('N')); yield* this.espera(n('T') / 1000); q.tom(f('P'), 0); return; } case 'nota': { q.nota(+f('N')); yield* this.espera(n('T') / 1000); q.nota(0); return; }
-      case 'icone': q.tela(imagem(ICO[f('I')] || '0')); return; case 'seta': q.tela(imagem(SETA[f('I')] || '0')); return; case 'limpa_t': q.tela(Array(25).fill(0)); return; case 'desenho': q.tela(Array.from({ length: 25 }, (_, k) => { const v = f('L' + (k / 5 | 0) + k % 5); return v === true || v === 'TRUE' ? 255 : 0; })); return;
+      case 'icone': q.tela(imagem(ICO[f('I')] || '0')); return; case 'seta': q.tela(imagem(SETA[f('I')] || '0')); return; case 'limpa_t': q.tela(Array(25).fill(0)); return; case 'desenho': q.tela([...mtzDe(b)].map(v => v === '1' ? 255 : 0)); return;
       case 'numero_t': case 'texto_t': { const s = t('V'); if (sim?.ptx === s && sim.pfib && !sim.pfib.fim) return; if (sim) sim.ptx = s; q.escreve(s); return; } case 'barras': q.barras(n('V'), n('M')); return;
       case 'lcd': q.lcdEsc(n('X'), +f('Y'), t('V')); return; case 'lcd_l': q.lcdLimpa(); return;
       case 'rb_motor': q.motor(EN['robotbit.Motors.' + f('M')], n('V')); return; case 'rb_dois': q.motor(EN['robotbit.Motors.' + f('M')], n('V')); q.motor(EN['robotbit.Motors.' + f('N')], n('W')); return; case 'rb_para': q.motores0(); return;
@@ -227,7 +227,7 @@ Object.assign(Palco, {
       this.ws.addChangeListener(ev => { if (ev.isUiEvent || this.mudo || ev.type === 'finished_loading') return; clearTimeout(this.tm); this.tm = setTimeout(() => this.salva(), 120); }); Mochila.prende(this.ws);
     } else if (this.ch !== ch) { this.ws.updateToolbox(this.caixa(f, rb)); this.ch = ch; }
     if (!forca && this.aberto === c.b) return; this.recolhe(); this.mudo = true; this.dono = c; this.aberto = c.b;
-    try { this.ws.clear(); Blockly.serialization.workspaces.load({ ...c.b, variables: P.palco.vars.map(v => ({ ...v })) }, this.ws); } catch (e) { console.error(e); avisoApp('Alguns blocos não puderam ser abertos.'); }
+    try { this.ws.clear(); Blockly.serialization.workspaces.load({ ...mtzNova(c.b), variables: P.palco.vars.map(v => ({ ...v })) }, this.ws); } catch (e) { console.error(e); avisoApp('Alguns blocos não puderam ser abertos.'); }
     const d = this.dono; setTimeout(() => { if (this.dono !== d) return; this.mudo = false; this.ws.clearUndo(); if (this.s0) this.ws.scroll(...this.s0); else this.s0 = [this.ws.scrollX, this.ws.scrollY]; Blocos.fam = familia(); Blockly.svgResize(this.ws); }, 150); Blockly.svgResize(this.ws);
   },
   recolhe() { if (this.ws) { Blockly.hideChaff?.(); this.ws.getToolbox()?.clearSelection?.(); } }, // fecha a lista de blocos aberta

@@ -23,7 +23,7 @@ const BL = {
   led: ['*', 'LEDs', 'LED do pino %1 %2', [D('P', 'd'), D('V', [['aceso', '1'], ['apagado', '0']])], 's'], led_pisca: ['*', 'LEDs', 'piscar LED do pino %1 %2 vezes, a cada %3 ms', [D('P', 'd'), E_('N', 3), E_('T', 300)], 's'], led_brilho: ['*', 'LEDs', 'LED do pino %1 com brilho %2 %%', [D('P', 'w'), E_('V', 50)], 's'],
   led_rgb: ['*', 'LEDs', 'LED RGB nos pinos R %1 G %2 B %3 cor %4', [D('R', 'd'), D('G', 'd'), D('B', 'd'), D('C', CORG)], 's'],
   numero_t: ['mb', 'Tela de LEDs', 'mostrar número %1', [E_('V', 5)], 's'], texto_t: ['mb', 'Tela de LEDs', 'mostrar texto %1', [E_('V', 'Ola!')], 's'], icone: ['mb', 'Tela de LEDs', 'mostrar ícone %1', [D('I', ICOB)], 's'], seta: ['mb', 'Tela de LEDs', 'mostrar seta %1', [D('I', SETB)], 's'],
-  desenho: ['mb', 'Tela de LEDs', 'mostrar LEDs %1' + [1, 2, 3, 4, 5].map(r => ' ' + [1, 2, 3, 4, 5].map(c => '%' + ((r - 1) * 6 + c + 1)).join('') + ' %' + (r * 6 + 1)).join(''), [0, ...[0, 1, 2, 3, 4].flatMap(r => [...[0, 1, 2, 3, 4].map(c => ({ k: 'L' + r + c, c: 1 })), 0])], 's'],
+  desenho: ['mb', 'Tela de LEDs', 'mostrar LEDs %1 %2', [0, { k: 'M', mtz: 1 }], 's'],
   barras: ['mb', 'Tela de LEDs', 'gráfico de barras de %1 até %2', [E_('V', 50), E_('M', 100)], 's'], limpa_t: ['mb', 'Tela de LEDs', 'limpar tela', [], 's'],
   botao: ['mb', 'Sensores', 'botão %1 está pressionado', [D('B', [['A', 'A'], ['B', 'B'], ['A+B', 'AB']])], 'b'],
   interno: ['mb', 'Sensores', '%1 da micro:bit', [D('S', [['temperatura (°C)', 'temperature()'], ['luz (0 a 255)', 'lightLevel()'], ['som (0 a 255)', 'soundLevel()'], ['bússola (°)', 'compassHeading()'], ['inclinação X', 'acceleration(Dimension.X)'], ['inclinação Y', 'acceleration(Dimension.Y)']])], 'n'],
@@ -107,7 +107,7 @@ function geraCodigo(est, fam) {
     switch (b.type) {
       case 'esperar': return mb ? `basic.pause(${e(b, 'T')})` : `delay(${e(b, 'T')});`; case 'variables_set': return `${nomes[F(b, 'VAR')]} = ${e(b, 'VALUE')}${z}`; case 'math_change': return `${nomes[F(b, 'VAR')]} += ${e(b, 'DELTA')}${z}`;
       case 'numero_t': return `basic.showNumber(${e(b, 'V')})`; case 'texto_t': return `basic.showString("" + ${e(b, 'V')})`.replace('("" + "', '("'); case 'icone': return `basic.showIcon(IconNames.${F(b, 'I')})`; case 'seta': return `basic.showArrow(ArrowNames.${F(b, 'I')})`; case 'limpa_t': return 'basic.clearScreen()';
-      case 'desenho': return 'basic.showLeds(`\n' + [0, 1, 2, 3, 4].map(r => '    ' + [0, 1, 2, 3, 4].map(c => { const v = F(b, 'L' + r + c); return v === true || v === 'TRUE' ? '#' : '.'; }).join(' ')).join('\n') + '\n    `)'; case 'barras': return `led.plotBarGraph(${e(b, 'V')}, ${e(b, 'M')})`;
+      case 'desenho': return 'basic.showLeds(`\n' + [0, 1, 2, 3, 4].map(r => '    ' + [...mtzDe(b).slice(r * 5, r * 5 + 5)].map(v => v === '1' ? '#' : '.').join(' ')).join('\n') + '\n    `)'; case 'barras': return `led.plotBarGraph(${e(b, 'V')}, ${e(b, 'M')})`;
       case 'nf_init': nfA(); return ''; case 'nf_esc': nfA(); return `nfc.writeBlockText(${e(b, 'B')}, "" + ${e(b, 'V')})`.replace(', "" + "', ', "');
       case 'ir_ini': irA(); return ''; case 'bal_ini': balA(); return ''; case 'bal_zera': balA(); return mb ? 'HX711.tare(10)' : 'balanca.tare();';
       case 'rf_init': rfA(); return ''; case 'rf_off': rfA(); return 'MFRC522_SED.AntennaOff()'; case 'rf_esc': rfA(); return `MFRC522_SED.write("" + ${e(b, 'V')})`.replace('("" + "', '("');
@@ -159,13 +159,13 @@ const Blocos = {
   ok: () => typeof Blockly !== 'undefined',
   define() {
     if (this.feito) return; this.feito = true;
-    const B = Blockly;
+    const B = Blockly; campoMtz(B);
     for (const [tp, [fm, cat, msg, args, forma]] of Object.entries(BL)) for (const f of ['ard', 'mb']) {
       if (fm === 'ard' && f === 'mb' || (fm === 'mb' || fm === 'rbit') && f === 'ard') continue;
       if (B.Blocks[tp] && f === 'mb') continue;
       B.Blocks[tp] = {
         init() {
-          const j = { message0: msg, args0: args.map(a => !a ? { type: 'input_dummy' } : a.o ? typeof a.o === 'function' ? { type: 'field_input', name: '_', text: '' } : { type: 'field_dropdown', name: a.k, options: typeof a.o === 'string' ? pinosDe(Blocos.fam)[a.o] : a.o } : a.co ? { type: 'field_colour', name: a.k, colour: a.co, colourOptions: CORNP, columns: 6 } : a.va ? { type: 'field_variable', name: a.k, variable: a.vn } : a.s ? { type: 'input_statement', name: a.k } : a.b ? { type: 'input_value', name: a.k, check: 'Boolean' } : a.c ? { type: 'field_checkbox', name: a.k, checked: false } : 'n' in a ? { type: 'field_number', name: a.k, value: 0 } : 't' in a ? { type: 'field_input', name: a.k, text: a.t } : { type: 'input_value', name: a.k }), colour: CATC[cat], inputsInline: tp !== 'desenho' };
+          const j = { message0: msg, args0: args.map(a => !a ? { type: 'input_dummy' } : a.o ? typeof a.o === 'function' ? { type: 'field_input', name: '_', text: '' } : { type: 'field_dropdown', name: a.k, options: typeof a.o === 'string' ? pinosDe(Blocos.fam)[a.o] : a.o } : a.mtz ? { type: 'field_mtz', name: a.k } : a.co ? { type: 'field_colour', name: a.k, colour: a.co, colourOptions: CORNP, columns: 6 } : a.va ? { type: 'field_variable', name: a.k, variable: a.vn } : a.s ? { type: 'input_statement', name: a.k } : a.b ? { type: 'input_value', name: a.k, check: 'Boolean' } : a.c ? { type: 'field_checkbox', name: a.k, checked: false } : 'n' in a ? { type: 'field_number', name: a.k, value: 0 } : 't' in a ? { type: 'field_input', name: a.k, text: a.t } : { type: 'input_value', name: a.k }), colour: CATC[cat], inputsInline: tp !== 'desenho' };
           if (tp === 'sensor') { this.appendDummyInput().appendField('sensor').appendField(new B.FieldDropdown(sensLin), 'S').appendField('no pino').appendField(new B.FieldDropdown(pinosDe(Blocos.fam).a), 'P'); this.setColour(j.colour); this.setOutput(true, null); return; }
           if (forma === 's') { j.previousStatement = null; j.nextStatement = null; } else if (forma !== 'h') j.output = forma === 'b' ? 'Boolean' : forma === 'n' ? 'Number' : 'String';
           this.jsonInit(j); if (forma === 'h') this.hat = 'cap';
@@ -201,6 +201,6 @@ const Blocos = {
     this.carrega(est);
   },
   salva() { clearTimeout(this.tm); this.tm = 0; if (this.ws && !this.mudo) this.muda(Blockly.serialization.workspaces.save(this.ws)); },
-  carrega(est) { this.mudo = true; try { this.ws.clear(); if (est) Blockly.serialization.workspaces.load(est, this.ws); } catch (e) { console.error(e); avisoApp('Alguns blocos não puderam ser abertos.'); } setTimeout(() => { this.mudo = false; this.ws.clearUndo?.(); this.ajusta(); }, 150); },
+  carrega(est) { this.mudo = true; try { this.ws.clear(); if (est) Blockly.serialization.workspaces.load(mtzNova(est), this.ws); } catch (e) { console.error(e); avisoApp('Alguns blocos não puderam ser abertos.'); } setTimeout(() => { this.mudo = false; this.ws.clearUndo?.(); this.ajusta(); }, 150); },
   ajusta() { if (this.ws) Blockly.svgResize(this.ws); }
 };

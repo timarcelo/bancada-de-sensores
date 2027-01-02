@@ -58,3 +58,23 @@ Object.assign(M, {
 });
 for (const k of ['game', 'Direction', 'LedSpriteProperty']) MESP.add(k);
 { const mt0 = HM.mt; HM.mt = function (o, m, a, l) { if (o instanceof LedSprite) { if (!SPR.includes(m)) throw new ErroC(`“.${m}()” não funciona em personagens do jogo.`, l); return o[m](...a) ?? null; } if (o == null || o === 0) if (SPR.includes(m) && m !== 'get' && m !== 'set') throw new ErroC('Este personagem ainda não existe. Use antes o bloco “criar” (game.createSprite).', l); return mt0.call(this, o, m, a, l); }; }
+
+// ---------- bloco “mostrar LEDs”: uma matriz quadrada, o LED clicado fica vermelho ----------
+const mtzDe = b => { const m = b.fields?.M; if (/^[01]{25}$/.test(m)) return m; let s = ''; for (let k = 0; k < 25; k++) { const v = b.fields?.['L' + (k / 5 | 0) + k % 5]; s += v === true || v === 'TRUE' ? '1' : '0'; } return s; };
+function mtzNova(o) { // projetos antigos guardavam uma caixinha para cada LED
+  if (!o || typeof o !== 'object') return o; if (Array.isArray(o)) return o.map(mtzNova); const r = {}; for (const k in o) r[k] = mtzNova(o[k]); if (o.type === 'desenho') r.fields = { M: mtzDe(o) }; return r;
+}
+function campoMtz(B) {
+  const T = 26, V = 5, M_ = 8, L_ = M_ * 2 + T * 5 + V * 4, S = B.utils.Svg, cria = (t, a, p) => B.utils.dom.createSvgElement(t, a, p);
+  class CampoMtz extends B.Field {
+    constructor(v) { super(B.Field.SKIP_SETUP); this.SERIALIZABLE = true; this.CURSOR = 'pointer'; this.q = []; this.setValue(/^[01]{25}$/.test(v) ? v : '0'.repeat(25)); }
+    static fromJson(o) { return new CampoMtz(o.value); }
+    initView() { const g = this.fieldGroup_; this.q = []; cria(S.RECT, { x: 0, y: 0, width: L_, height: L_, rx: 9, fill: '#ffffff' }, g); for (let k = 0; k < 25; k++) this.q.push(cria(S.RECT, { x: M_ + k % 5 * (T + V), y: M_ + (k / 5 | 0) * (T + V), width: T, height: T, rx: 5, 'stroke-width': 1.5 }, g)); this.pinta(); }
+    pinta() { const v = this.getValue() || ''; this.q.forEach((r, k) => { const on = v[k] === '1'; r.setAttribute('fill', on ? '#ff2a2a' : '#e3eaf6'); r.setAttribute('stroke', on ? '#b00d0d' : '#b4c3dc'); }); }
+    updateSize_() { this.size_ = new B.utils.Size(L_, L_); } getSize() { this.updateSize_(); return this.size_; } render_() { this.pinta(); this.updateSize_(); }
+    doClassValidation_(v) { return /^[01]{25}$/.test(v) ? v : null; }
+    getText_() { return '▦'; } applyColour() { } isClickable() { return super.isClickable() && !this.getSourceBlock()?.isInFlyout; }
+    showEditor_(e) { const m = this.fieldGroup_?.getScreenCTM?.(); if (!e || !m) return; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()), x = Math.floor((p.x - M_ + V / 2) / (T + V)), y = Math.floor((p.y - M_ + V / 2) / (T + V)); if (x < 0 || x > 4 || y < 0 || y > 4) return; const k = y * 5 + x, v = this.getValue(); this.setValue(v.slice(0, k) + (v[k] === '1' ? '0' : '1') + v.slice(k + 1)); }
+  }
+  B.fieldRegistry.register('field_mtz', CampoMtz);
+}

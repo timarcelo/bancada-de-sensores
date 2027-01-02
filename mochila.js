@@ -26,7 +26,7 @@ const Mochila = {
   solta(i, x, y) { // põe os blocos da mochila no editor
     if (!this.serve(i.b, i.f)) { this.diz('Esses blocos são de outra placa e não funcionam neste projeto.'); return; }
     const ws = Palco.ws, r = ws.getInjectionDiv().getBoundingClientRect(), o = ws.getOriginOffsetInPixels(); for (const v of i.v) if (!P.palco.vars.some(q => q.id === v.id)) { const q = ws.getAllVariables().find(q => q.name.toLowerCase() === v.name.toLowerCase()); if (!q && !ws.getVariableById(v.id)) ws.createVariable(v.name, '', v.id); }
-    if (Palco.tm) Palco.salva(); const b = this.troca(i.b, i.v); try { Blockly.serialization.blocks.append({ ...b, x: (x - r.left - o.x) / ws.scale, y: (y - r.top - o.y) / ws.scale }, ws, { recordUndo: true }); } catch (e) { console.error(e); this.diz('Não consegui usar esses blocos aqui.'); }
+    if (Palco.tm) Palco.salva(); const b = this.troca(i.b, i.v); try { Blockly.serialization.blocks.append({ ...mtzNova(b), x: (x - r.left - o.x) / ws.scale, y: (y - r.top - o.y) / ws.scale }, ws, { recordUndo: true }); } catch (e) { console.error(e); this.diz('Não consegui usar esses blocos aqui.'); }
   },
   // ---------- tela ----------
   diz(m) { const o = $('mdiz'); o.textContent = m; o.hidden = false; clearTimeout(this.td); this.td = setTimeout(() => { o.hidden = true; }, 3200); },
